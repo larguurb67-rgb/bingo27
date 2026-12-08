@@ -8,7 +8,10 @@ Es una web normal que en el móvil se puede instalar como app: icono en la panta
 - `sw.js` — permite abrirla sin conexión. Si cambias archivos, sube `V` (bingo27-v1 → v2) para que los móviles cojan la versión nueva.
 - `icons/` — iconos de la app
 
-## Publicarla (gratis, 2 minutos)
+## Dónde está
+La app está en **https://bingo27.vercel.app**. Vercel publica solo cada cambio que se sube a GitHub (rama main). La dirección antigua de GitHub Pages redirige ahí.
+
+## Publicarla en otro sitio (opcional)
 Para que se pueda instalar tiene que estar en una dirección https. La forma más rápida:
 
 1. Entra en https://app.netlify.com/drop
@@ -22,4 +25,4 @@ También vale Vercel: `npx vercel` dentro de la carpeta.
 - **iPhone (Safari):** Compartir → «Añadir a pantalla de inicio». El botón «Instalar app» explica los pasos.
 
 ## Ojo
-Sigue siendo un prototipo: los datos (y fotos/vídeos) se guardan solo en el móvil de cada persona, y compartir con amigos es de ejemplo. Para cuentas, compartir de verdad y fotos en la nube, el siguiente paso es conectarlo a Supabase.
+Las cuentas, los cartones, las fotos y los vídeos se guardan en Supabase (proyecto de la organización bingo27). Sin cuenta, la app funciona solo en el propio móvil.
