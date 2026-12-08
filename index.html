@@ -169,6 +169,30 @@ details.ed summary{min-height:44px;display:flex;align-items:center;font-weight:7
 label.f{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .pfoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
 .lock{text-align:center;padding:28px 10px}
+.mbig{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px}.mbig b{font:400 clamp(36px,9vw,52px)/1 Shrikhand,cursive;color:var(--a);text-shadow:2px 2px 0 var(--k)}.mbig span{font-weight:600}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}.quick button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--k);background:var(--c1);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:10px}
+.dy{aspect-ratio:1;min-height:42px;border-radius:50%;border:2px solid var(--line);background:var(--pw);font-weight:600;transition:transform .15s}
+.dy.on{background:var(--a);border-color:var(--k);color:#fff;transform:rotate(-8deg)}.dy:disabled{cursor:default}
+.stars{display:flex;flex:none}.stars button,.stars span{border:0;background:none;min-width:26px;min-height:36px;font-size:18px;color:color-mix(in srgb,var(--k) 22%,transparent);padding:0}.stars .on{color:var(--a)}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:14px;background:var(--pw);margin-top:6px;cursor:pointer;font-weight:500}
+.chk input{width:22px;min-height:22px;accent-color:var(--a);flex:none}.chk:has(input:checked){border-color:var(--k)}.chk:has(input:checked) span{text-decoration:line-through;opacity:.6}
+.fg{display:grid;gap:4px}.fg label{font-weight:600;font-size:14px;margin-top:8px}
+dl.fv{margin:0;display:grid;gap:6px}dl.fv div{display:flex;justify-content:space-between;gap:12px;border-bottom:1.5px dashed var(--line);padding:6px 0}dl.fv dt{color:color-mix(in srgb,var(--k) 65%,transparent)}dl.fv dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.cnt{display:flex;align-items:center;gap:18px;justify-content:center;padding:8px 0}.cnt b{font:400 64px/1 Shrikhand,cursive;color:var(--a);text-shadow:3px 3px 0 var(--k);min-width:1.4em;text-align:center}
+.cnt .x{width:56px;height:56px;font-size:26px;font-weight:700}
+.env{position:relative;border:2px solid var(--k);border-radius:16px;padding:26px 18px 20px;text-align:center;background:linear-gradient(160deg,var(--c2),var(--c1));overflow:hidden}
+.env::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(to bottom right,transparent 49.5%,var(--k) 50%,transparent 51%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.5%,var(--k) 50%,transparent 51%) right/50% 100% no-repeat;opacity:.35}
+.env .seal{width:54px;height:54px;border-radius:50%;background:var(--a);border:2px solid var(--k);margin:0 auto 10px;display:grid;place-items:center;color:#fff;font:400 22px Shrikhand,cursive;position:relative}
+.env p{margin:4px 0;position:relative}
+.flip{position:fixed;z-index:12;perspective:1400px;pointer-events:none}
+.fi{position:absolute;inset:0;transform-style:preserve-3d}
+.ff,.fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .ff.cell{aspect-ratio:auto;font-size:14px;transform:none}
+.fb{transform:rotateY(180deg);background:var(--p);border:3px solid var(--k);border-radius:26px;box-shadow:8px 8px 0 var(--k);background-image:radial-gradient(color-mix(in srgb,var(--a) 22%,transparent) 1.5px,transparent 2px);background-size:16px 16px}
+.ov{transition:background .3s}.ov.pre{background:rgba(20,10,5,.5)}.ov.pre .panel{visibility:hidden}
+.panel.in>*{animation:rise .5s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--d,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
 .msg{font-size:14px;color:var(--a);min-height:1em;margin:6px 0 0}
 </style>
 <div class="ov" id="ov"><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
@@ -217,20 +241,40 @@ es:{mine:'Mi bingo',friends:'Amigos',share:'Compartir',custom:'Personalizar',pho
 proto:'Prototipo: todo se guarda solo en este navegador y las invitaciones no se envían de verdad. Las amigas son de ejemplo.',
 cTitle:'Personaliza tu cartón',cTheme:'Tema',cAccent:'Color principal',cCells:'Color de las casillas',mix:'Variados',match:'A juego',cPat:'Marco',pat:{gingham:'Vichy',dots:'Lunares',stripes:'Rayas',solid:'Liso'},cFont:'Letra',hand:'Manuscrita',clean:'Moderna',cBg:'Foto de fondo',bgAdd:'Elegir foto',bgDel:'Quitar foto',cT:'Título',cS:'Frase',restore:'Restaurar el diseño original',
 fTitle:'Bingos de tus amigos',fHelp:'Aquí salen quienes han compartido su bingo contigo.',see:'Ver su bingo',back:'Volver',accB:'Solo tablero',accD:'Tablero y detalle',sees:'te dio acceso a',
-sTitle:'¿Quién ve tu bingo?',priv:'Totalmente privado',privH:'Solo tú ves el cartón y todo lo que apuntas.',frs:'Con los amigos que elijas',frsH:'Cada persona tiene su propio nivel de acceso.',ppl:'Personas con acceso',pplH:'Solo tablero: ve las casillas y cuáles has sellado. Tablero y detalle: además abre cada casilla y ve libros, notas, fotos y vídeos.',give:'Dar acceso',seeAs:'Ver como',privNote:'Mientras sea privado, estas personas no ven nada.',none:'Aún no has invitado a nadie.',prev:'Vista previa: así ve tu bingo',exit:'Salir',locked:'Este bingo es privado',lockedH:'Nadie más puede verlo.',full:'No cabe más en el espacio de este navegador. En la app real irá a la nube.',shotH:'Haz captura o graba la pantalla · toca para salir',inst:'Instalar app',iosT:'Instálala en tu iPhone',ios:'1. Pulsa el botón Compartir de Safari (el cuadrado con la flecha).<br>2. Elige «Añadir a pantalla de inicio».<br>3. Pulsa «Añadir». Te saldrá bingo 27 como una app más.',sub:'Pequeños pasos, gran año'},
+sTitle:'¿Quién ve tu bingo?',priv:'Totalmente privado',privH:'Solo tú ves el cartón y todo lo que apuntas.',frs:'Con los amigos que elijas',frsH:'Cada persona tiene su propio nivel de acceso.',ppl:'Personas con acceso',pplH:'Solo tablero: ve las casillas y cuáles has sellado. Tablero y detalle: además abre cada casilla y ve libros, notas, fotos y vídeos.',give:'Dar acceso',seeAs:'Ver como',privNote:'Mientras sea privado, estas personas no ven nada.',none:'Aún no has invitado a nadie.',prev:'Vista previa: así ve tu bingo',exit:'Salir',locked:'Este bingo es privado',lockedH:'Nadie más puede verlo.',full:'No cabe más en el espacio de este navegador. En la app real irá a la nube.',shotH:'Haz captura o graba la pantalla · toca para salir',inst:'Instalar app',iosT:'Instálala en tu iPhone',ios:'1. Pulsa el botón Compartir de Safari (el cuadrado con la flecha).<br>2. Elige «Añadir a pantalla de inicio».<br>3. Pulsa «Añadir». Te saldrá bingo 27 como una app más.',sub:'Pequeños pasos, gran año',mLeft:'Te faltan {x} €',mDone:'¡Meta conseguida!',mAmt:'Cantidad (€)',mNote:'¿De dónde sale? (opcional)',moves:'Lo que has ido guardando',dDone:'días hechos',streak:'Mejor racha',kmBest:'Tu mejor carrera',kmAdd:'Km de hoy',runs:'Tus carreras',capOpen:'Se abre el',seal:'Sellar la carta',sealed:'Carta sellada',opens:'Se abre el {d}',left:'faltan {x} días',openNow:'Abrirla ya',ready:'¡Ya puedes leerla!',capPh:'Querida yo del futuro…',capPriv:'Esta carta es privada.',since:'La tengo desde',alive:'días contigo',fill:'Detalles',steps:'Pasos',list:'Lista',sess:'Llevas',plus:'Sumar uno',minus:'Restar uno',lookTip:'Sube un antes y un después en Fotos.'},
 en:{mine:'My bingo',friends:'Friends',share:'Share',custom:'Customize',photo:'Photo mode',hint:'Tap a square to open it: log things, add photos and stamp it when you do it.',done:'squares',lines:'bingo lines',mark:'Done! Stamp it',unmark:'Remove stamp',done1:'Completed',todo:'Not done yet',prog:'Progress',addPh:'Type and press Add',add:'Add',media:'Photos and videos',addMedia:'+ Photos or videos',cover:'Cover',notes:'Notes',notesPh:'What happened? Who with? What do you want to remember?',noNotes:'No notes yet.',noMedia:'No photos yet.',who:'Who was with you',whoHelp:'Invite them by email: they see only this square and can add their own photos and stories.',invite:'Invite',edit:'Edit square',eTitle:'Square text',eN:'Number goal (optional)',eNh:'For example 20 if you want to read 20 books. The text updates itself.',eIcon:'Doodle',reset:'Back to the original suggestion',close:'Close',noAccess:'You can see the board only: whether it is done, not what is inside.',
 proto:'Prototype: everything is saved only in this browser and invites are not really sent. Friends are examples.',
 cTitle:'Customize your card',cTheme:'Theme',cAccent:'Main colour',cCells:'Square colours',mix:'Mixed',match:'Matching',cPat:'Frame',pat:{gingham:'Gingham',dots:'Polka dots',stripes:'Stripes',solid:'Plain'},cFont:'Lettering',hand:'Handwritten',clean:'Modern',cBg:'Background photo',bgAdd:'Choose photo',bgDel:'Remove photo',cT:'Title',cS:'Tagline',restore:'Restore original design',
 fTitle:'Your friends’ bingos',fHelp:'People who shared their bingo with you show up here.',see:'See their bingo',back:'Back',accB:'Board only',accD:'Board and details',sees:'gave you',
-sTitle:'Who sees your bingo?',priv:'Fully private',privH:'Only you see the card and everything you log.',frs:'Friends you choose',frsH:'Each person gets their own access level.',ppl:'People with access',pplH:'Board only: sees the squares and which ones you stamped. Board and details: can also open each square and see books, notes, photos and videos.',give:'Give access',seeAs:'View as',privNote:'While private, these people see nothing.',none:'You have not invited anyone yet.',prev:'Preview: this is what',exit:'Exit',locked:'This bingo is private',lockedH:'Nobody else can see it.',full:'This browser is out of space. In the real app it goes to the cloud.',shotH:'Screenshot or screen-record · tap to exit',inst:'Install app',iosT:'Install it on your iPhone',ios:'1. Tap Safari’s Share button (the square with the arrow).<br>2. Choose “Add to Home Screen”.<br>3. Tap “Add”. bingo 27 will show up like any other app.',sub:'Small steps, big year'}};
+sTitle:'Who sees your bingo?',priv:'Fully private',privH:'Only you see the card and everything you log.',frs:'Friends you choose',frsH:'Each person gets their own access level.',ppl:'People with access',pplH:'Board only: sees the squares and which ones you stamped. Board and details: can also open each square and see books, notes, photos and videos.',give:'Give access',seeAs:'View as',privNote:'While private, these people see nothing.',none:'You have not invited anyone yet.',prev:'Preview: this is what',exit:'Exit',locked:'This bingo is private',lockedH:'Nobody else can see it.',full:'This browser is out of space. In the real app it goes to the cloud.',shotH:'Screenshot or screen-record · tap to exit',inst:'Install app',iosT:'Install it on your iPhone',ios:'1. Tap Safari’s Share button (the square with the arrow).<br>2. Choose “Add to Home Screen”.<br>3. Tap “Add”. bingo 27 will show up like any other app.',sub:'Small steps, big year',mLeft:'{x} € to go',mDone:'Goal reached!',mAmt:'Amount (€)',mNote:'Where from? (optional)',moves:'What you have saved so far',dDone:'days done',streak:'Best streak',kmBest:'Your best run',kmAdd:'Today’s km',runs:'Your runs',capOpen:'Opens on',seal:'Seal the letter',sealed:'Letter sealed',opens:'Opens on {d}',left:'{x} days to go',openNow:'Open it now',ready:'You can read it now!',capPh:'Dear future me…',capPriv:'This letter is private.',since:'I’ve had it since',alive:'days with you',fill:'Details',steps:'Steps',list:'List',sess:'So far',plus:'Add one',minus:'Remove one',lookTip:'Add a before and after in Photos.'}};
 
 const G=[
-['libros','book',12,'Leer {n} libros','Read {n} books'],['pais','plane',0,'Viajar a un país nuevo','Visit a new country'],['ahorro','piggy',0,'Ahorrar 1.000 €','Save €1,000'],['receta','pot',3,'Aprender {n} recetas','Learn {n} recipes'],['concierto','music',0,'Ir a un concierto','Go to a concert'],
-['deporte','gym',0,'Probar pilates','Try pilates'],['solo','pack',0,'Viaje en solitario','Take a solo trip'],['amigo','heart',0,'Hacer un amigo nuevo','Make a new friend'],['detox','detox',0,'Finde sin pantallas','Digital detox'],['amanecer','sun',0,'Ver un amanecer','Watch a sunrise'],
-['hobby','palette',0,'Empezar un hobby','Start a hobby'],['planta','plant',0,'Cuidar una planta','Keep a plant alive'],['libre','star',0,'Gratis: quererme','Free: self-love'],['armario','shirt',0,'Ordenar el armario','Declutter my closet'],['aumento','chart',0,'Pedir el aumento','Ask for the raise'],
-['diario','pen',30,'Diario {n} días','Journal {n} days'],['picnic','basket',0,'Picnic en el parque','Picnic in the park'],['mar','wave',0,'Bañarme en el mar','Swim in the sea'],['carta','letter',0,'Carta a mi yo futuro','Write to future me'],['correr','shoe',0,'Correr 5 km','Run a 5k'],
-['look','scissors',0,'Cambio de look','New hair'],['cena','plate',0,'Organizar una cena','Host a dinner'],['miedo','bolt',0,'Hacer algo que me asusta','Do something scary'],['museo','museum',5,'Visitar {n} museos','Visit {n} museums'],['escapada','camera',0,'Escapada con amigos','Trip with friends']
-].map(([id,ic,n,es,en])=>({id,ic,n,es,en}));
+['libros','book',12,'Leer {n} libros','Read {n} books',{t:'list',rate:1,ph:['Título y autor','Title and author']}],
+['pais','plane',0,'Viajar a un país nuevo','Visit a new country',{t:'f',f:[['dest','País','Country'],['city','Ciudades','Cities'],['date','Cuándo','When','date'],['best','Lo mejor del viaje','Best part of the trip']]}],
+['ahorro','piggy',1000,'Ahorrar {n} €','Save €{n}',{t:'money'}],
+['receta','pot',3,'Aprender {n} recetas','Learn {n} recipes',{t:'list',rate:1,ph:['Nombre de la receta','Recipe name']}],
+['concierto','music',0,'Ir a un concierto','Go to a concert',{t:'f',f:[['who','Artista','Artist'],['where','Sala o festival','Venue or festival'],['date','Fecha','Date','date'],['song','La mejor canción en directo','Best song live']]}],
+['deporte','gym',0,'Probar pilates','Try pilates',{t:'count',u:['clases','classes']}],
+['solo','pack',0,'Viaje en solitario','Take a solo trip',{t:'f',f:[['dest','Destino','Destination'],['date','Fecha','Date','date'],['learn','Lo que aprendí de mí','What I learned about myself']]}],
+['amigo','heart',0,'Hacer un amigo nuevo','Make a new friend',{t:'f',f:[['name','Nombre','Name'],['how','Cómo nos conocimos','How we met'],['date','Desde','Since','date']]}],
+['detox','detox',0,'Finde sin pantallas','Digital detox',{t:'f',f:[['date','Fin de semana','Weekend','date'],['hours','Horas sin móvil','Hours offline','number'],['did','Qué hice en su lugar','What I did instead']]}],
+['amanecer','sun',0,'Ver un amanecer','Watch a sunrise',{t:'f',f:[['where','Dónde','Where'],['date','Fecha','Date','date'],['time','Hora','Time','time']]}],
+['hobby','palette',0,'Empezar un hobby','Start a hobby',{t:'f',f:[['what','Mi hobby nuevo','My new hobby'],['date','Desde','Since','date'],['proud','Lo que más me ha gustado hacer','What I am proudest of']]}],
+['planta','plant',0,'Cuidar una planta','Keep a plant alive',{t:'since',f:[['name','Cómo se llama','Its name']]}],
+['libre','star',0,'Gratis: quererme','Free: self-love',{t:'list',ph:['Algo bonito que hice por mí','Something nice I did for me']}],
+['armario','shirt',0,'Ordenar el armario','Declutter my closet',{t:'check',it:[['Ropa que ya no uso','Clothes I never wear'],['Zapatos','Shoes'],['Cajones','Drawers'],['Bolsos y accesorios','Bags and accessories'],['Donar o vender lo que sobra','Donate or sell the rest']]}],
+['aumento','chart',0,'Pedir el aumento','Ask for the raise',{t:'check',it:[['Apuntar mis logros','Write down my wins'],['Saber cuánto pedir','Know how much to ask'],['Pedir la reunión','Book the meeting'],['Tener la conversación','Have the talk'],['¡Respuesta!','The answer!']]}],
+['diario','pen',30,'Diario {n} días','Journal {n} days',{t:'days'}],
+['picnic','basket',0,'Picnic en el parque','Picnic in the park',{t:'f',f:[['where','Parque','Park'],['date','Fecha','Date','date'],['who','Con quién','Who with'],['food','Lo que llevamos','What we brought']]}],
+['mar','wave',0,'Bañarme en el mar','Swim in the sea',{t:'f',f:[['where','Playa','Beach'],['date','Fecha','Date','date'],['temp','Agua a (°C)','Water temperature (°C)','number']]}],
+['carta','letter',0,'Carta a mi yo futuro','Write to future me',{t:'cap'}],
+['correr','shoe',5,'Correr {n} km','Run {n} km',{t:'km'}],
+['look','scissors',0,'Cambio de look','New hair',{t:'f',tip:1,f:[['what','Qué me hice','What I did'],['date','Fecha','Date','date']]}],
+['cena','plate',0,'Organizar una cena','Host a dinner',{t:'f',f:[['date','Fecha','Date','date'],['menu','Menú','Menu'],['guests','Invitados','Guests']]}],
+['miedo','bolt',0,'Hacer algo que me asusta','Do something scary',{t:'f',f:[['what','Qué fue','What it was'],['before','Miedo antes, del 1 al 10','Fear before, 1 to 10','number'],['after','Cómo me sentí después','How I felt after']]}],
+['museo','museum',5,'Visitar {n} museos','Visit {n} museums',{t:'list',rate:1,ph:['Museo y ciudad','Museum and city']}],
+['escapada','camera',0,'Escapada con amigos','Trip with friends',{t:'f',f:[['dest','Destino','Destination'],['who','Con quién','Who with'],['date','Fecha','Date','date']]}]
+].map(([id,ic,n,es,en,w])=>({id,ic,n,es,en,w}));
 const ICONS=['book','plane','piggy','pot','music','gym','pack','heart','detox','sun','palette','plant','star','shirt','chart','pen','basket','wave','letter','shoe','scissors','plate','bolt','museum','camera','chat','sparkle'];
 const P={
  mandarina:{es:'Mandarina',en:'Tangerine',a:'#ff5b1f',p:'#fff8ee',k:'#2b1a12',pw:'#ffffff',c:['#ffe1cc','#fff0b8','#ffd6dc','#d9f2e4','#dbe8ff']},
@@ -264,16 +308,27 @@ function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.
 
 /* friends (examples) */
 const DEMO=[
- {name:'Selina',email:'selina@ejemplo.com',access:'detail',theme:{...defTheme(),preset:'chicle',pat:'dots',sub:''},cells:{libre:{done:true},libros:{n:20,done:false,log:['Normal People — Sally Rooney','Klara and the Sun — K. Ishiguro','Momo — Michael Ende','Circe — Madeline Miller','La sombra del viento — C. R. Zafón','Patria — F. Aramburu','Kafka en la orilla — H. Murakami','El infinito en un junco — I. Vallejo','Die Mittagsfrau — Julia Franck']},pais:{done:true,notes:'Marruecos: Marrakech y una noche en el desierto de Merzouga mirando las estrellas.'},concierto:{done:true,notes:'Concierto con mi hermana, acabamos sin voz.'},picnic:{done:true},mar:{done:true},receta:{done:true,log:['Arroz al horno','Käsespätzle','Pad thai']},amanecer:{done:true},correr:{done:true},diario:{log:['1 ene','2 ene','3 ene']}}},
+ {name:'Selina',email:'selina@ejemplo.com',access:'detail',theme:{...defTheme(),preset:'chicle',pat:'dots',sub:''},cells:{libre:{done:true},libros:{n:20,done:false,log:['Normal People — Sally Rooney','Klara and the Sun — K. Ishiguro','Momo — Michael Ende','Circe — Madeline Miller','La sombra del viento — C. R. Zafón','Patria — F. Aramburu','Kafka en la orilla — H. Murakami','El infinito en un junco — I. Vallejo','Die Mittagsfrau — Julia Franck']},pais:{done:true,notes:'Marruecos: Marrakech y una noche en el desierto de Merzouga mirando las estrellas.'},concierto:{done:true,notes:'Concierto con mi hermana, acabamos sin voz.'},picnic:{done:true},mar:{done:true},receta:{done:true,log:[{t:'Arroz al horno',r:5},{t:'Käsespätzle',r:4},{t:'Pad thai',r:4}]},amanecer:{done:true,f:{where:'Playa de la Malvarrosa',date:'2027-06-24',time:'06:41'}},correr:{done:true,km:[{v:3,d:'2027-02-10'},{v:5.2,d:'2027-03-02'}]},diario:{days:[1,1,1,1,1,0,1,1,1,1,1,1]},ahorro:{money:[{v:150,d:'2027-01-31',t:'Nómina de enero'},{v:120,d:'2027-02-28',t:'Nómina de febrero'},{v:45,d:'2027-03-05',t:'Vendí ropa en Vinted'}]}}},
  {name:'Marta',email:'marta@ejemplo.com',access:'board',theme:{...defTheme(),preset:'cielo',pat:'stripes'},cells:{libre:{done:true},planta:{done:true},armario:{done:true},hobby:{done:true},detox:{done:true},miedo:{done:true},deporte:{done:true}}}
 ];
 
 const goalN=(d,g)=>{const c=d.cells[g.id]||{};return c.n!=null?c.n:g.n};
-function titleOf(d,g,lang=S.lang){const c=d.cells[g.id]||{};if(c.title)return c.title;return g[lang].replace('{n}',goalN(d,g)||'')}
+const fm=v=>(Math.round(v*100)/100).toLocaleString(S.lang==='es'?'es-ES':'en-GB');
+function titleOf(d,g,lang=S.lang){const c=d.cells[g.id]||{};if(c.title)return c.title;return g[lang].replace('{n}',fm(goalN(d,g)||0))}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const fdate=s=>s?new Date(s+'T00:00').toLocaleDateString(S.lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const sumM=c=>(c.money||[]).reduce((a,x)=>a+(+x.v||0),0);
+const item=x=>typeof x==='string'?{t:x,r:0}:x;
+function prog(d,g){const c=d.cells[g.id]||{},n=goalN(d,g),t=g.w.t;
+  if(t==='check')return Object.values(c.chk||{}).filter(Boolean).length/g.w.it.length;
+  if(!n)return null;
+  if(t==='list')return(c.log||[]).length/n;if(t==='money')return sumM(c)/n;if(t==='days')return(c.days||[]).filter(Boolean).length/n;
+  if(t==='km')return Math.max(0,...(c.km||[]).map(x=>+x.v||0))/n;if(t==='count')return(c.cnt||0)/n;return null}
 const iconOf=(d,g)=>(d.cells[g.id]||{}).icon||g.ic;
 const isDone=(d,g)=>!!(d.cells[g.id]||{}).done;
 function lineInfo(d){const set=new Set();let n=0;for(const ln of LINES)if(ln.every(i=>isDone(d,G[i]))){n++;ln.forEach(i=>set.add(i))}return{set,n}}
-const hasStuff=(d,g)=>{const c=d.cells[g.id]||{};return(c.log||[]).length||c.notes||(c.media||[]).length};
+const hasStuff=(d,g)=>{const c=d.cells[g.id]||{};return(c.log||[]).length||c.notes||(c.media||[]).length||(c.money||[]).length||(c.days||[]).some(Boolean)||(c.km||[]).length||c.cnt||Object.values(c.chk||{}).some(Boolean)||Object.values(c.f||{}).some(Boolean)||(c.cap&&c.cap.text)||c.since};
 
 function vars(t){const p=P[t.preset]||P.mandarina,a=t.accent||p.a;
   const cs=t.cells==='match'?[14,24,18,30,10].map(x=>`color-mix(in srgb,${a} ${x}%,${p.pw})`):p.c;
@@ -286,7 +341,7 @@ function board(d,mode){/* mode: me | detail | board */
   <div class="card"><h1 class="ttl">${esc(t.title||'2027 Bingo')}</h1><p class="sub">${esc(t.sub||(d===S?L().sub:''))}</p>
   <div class="grid">${G.map((g,i)=>{const c=d.cells[g.id]||{},dn=!!c.done,n=goalN(d,g),cnt=(c.log||[]).length;
    const cv=mode!=='board'&&c.cover?url(c.cover):'';
-   const pg=n&&!dn&&mode!=='board'?`<span class="pg"><i style="width:${Math.min(100,cnt/n*100)}%"></i></span>`:'';
+   const pr=prog(d,g),pg=pr!=null&&!dn&&mode!=='board'?`<span class="pg"><i style="width:${Math.min(100,pr*100)}%"></i></span>`:'';
    return `<button class="cell ${dn?'done':''} ${set.has(i)?'line':''} ${cv?'cov':''}" data-i="${i}" style="background:${cv?`url('${cv}')`:`var(--c${(i*2+Math.floor(i/5))%5})`}" aria-label="${esc(titleOf(d,g))}${dn?' ✓':''}">${mode!=='board'&&hasStuff(d,g)&&!dn?'<span class="dot"></span>':''}<svg class="ic"><use href="#i-${esc(iconOf(d,g))}"/></svg><span class="t">${esc(titleOf(d,g))}</span>${pg}</button>`}).join('')}</div>
   </div></div>`}
 
@@ -321,32 +376,85 @@ function render(){applyRoot();chrome();const l=L();
 
 /* cell panel */
 let cur=null;/* {i,d,mode} */
-function openCell(i,d,mode){cur={i,d,mode};const g=G[i],c=d.cells[g.id]||{},me=mode==='me',dn=!!c.done,l=L(),n=goalN(d,g),log=c.log||[];
+function widget(d,g,c,me,l){const w=g.w,n=goalN(d,g),es=S.lang==='es'?0:1;let h='';
+  if(w.t==='money'){const s=sumM(c),mv=c.money||[];
+    h=`<div class="sec"><h3>${l.prog}</h3><div class="mbig"><b>${fm(s)} €</b><span>/ ${fm(n)} €</span></div><div class="prog"><i style="width:${n?Math.min(100,s/n*100):0}%"></i></div>
+     <p class="muted" style="margin:8px 0 0">${n&&s>=n?l.mDone:l.mLeft.replace('{x}',fm(Math.max(0,n-s)))}</p>
+     ${me?`<div class="quick">${[5,10,20,50,100].map(v=>`<button data-madd="${v}">+${v} €</button>`).join('')}</div>
+     <form id="mf2" class="row"><input id="mv" type="number" step="0.01" inputmode="decimal" placeholder="${l.mAmt}" required style="flex:0 1 150px"><input id="mn" placeholder="${l.mNote}"><button class="btn">${l.add}</button></form>`:''}
+     ${mv.length?`<h3 style="margin-top:16px">${l.moves}</h3><ol class="log">${mv.map((x,j)=>({x,j})).reverse().map(({x,j})=>`<li><span style="width:auto;min-width:64px">${(x.v>0?'+':'')+fm(x.v)} €</span><span class="v">${esc(x.t||'')} <small class="muted">${fdate(x.d)}</small></span>${me?`<button data-mdel="${j}" aria-label="×">×</button>`:''}</li>`).join('')}</ol>`:''}</div>`}
+  else if(w.t==='list'){const log=(c.log||[]).map(item);
+    h=`<div class="sec"><h3><span>${n?l.prog:l.list}</span>${n?`<span>${log.length} / ${n}</span>`:''}</h3>${n?`<div class="prog"><i style="width:${Math.min(100,log.length/n*100)}%"></i></div>`:''}
+     <ol class="log">${log.map((x,j)=>`<li><span>${j+1}</span><span class="v">${esc(x.t)}</span>${w.rate?`<span class="stars">${[1,2,3,4,5].map(r=>me?`<button data-rate="${j},${r}" class="${x.r>=r?'on':''}" aria-label="${r}">★</button>`:`<span class="${x.r>=r?'on':''}">★</span>`).join('')}</span>`:''}${me?`<button data-rmlog="${j}" aria-label="×">×</button>`:''}</li>`).join('')}</ol>
+     ${me?`<form id="lf" class="row" style="margin-top:8px"><input id="lin" placeholder="${esc(w.ph?w.ph[es]:l.addPh)}" aria-label="${esc(w.ph?w.ph[es]:l.addPh)}" required><button class="btn">${l.add}</button></form>`:''}</div>`}
+  else if(w.t==='days'){const ds=c.days||[],k=ds.filter(Boolean).length;let best=0,run=0;for(let j=0;j<n;j++){run=ds[j]?run+1:0;best=Math.max(best,run)}
+    h=`<div class="sec"><h3><span>${k} / ${n} ${l.dDone}</span><span>${l.streak}: ${best}</span></h3><div class="prog"><i style="width:${n?Math.min(100,k/n*100):0}%"></i></div>
+     <div class="days">${Array.from({length:n},(_,j)=>`<button class="dy ${ds[j]?'on':''}" data-day="${j}" ${me?'':'disabled'} aria-pressed="${!!ds[j]}">${j+1}</button>`).join('')}</div></div>`}
+  else if(w.t==='km'){const rs=c.km||[],b=Math.max(0,...rs.map(x=>+x.v||0));
+    h=`<div class="sec"><h3>${l.kmBest}</h3><div class="mbig"><b>${fm(b)} km</b><span>/ ${fm(n)} km</span></div><div class="prog"><i style="width:${n?Math.min(100,b/n*100):0}%"></i></div>
+     ${me?`<form id="kf" class="row" style="margin-top:12px"><input id="kv" type="number" step="0.1" min="0" inputmode="decimal" placeholder="${l.kmAdd}" required><button class="btn">${l.add}</button></form>`:''}
+     ${rs.length?`<h3 style="margin-top:16px">${l.runs}</h3><ol class="log">${rs.map((x,j)=>({x,j})).reverse().map(({x,j})=>`<li><span style="width:auto;min-width:64px">${fm(x.v)} km</span><span class="v"><small class="muted">${fdate(x.d)}</small></span>${me?`<button data-kdel="${j}" aria-label="×">×</button>`:''}</li>`).join('')}</ol>`:''}</div>`}
+  else if(w.t==='count'){const v=c.cnt||0;
+    h=`<div class="sec"><h3>${l.sess}</h3><div class="cnt">${me?`<button class="x" data-cnt="-1" aria-label="${l.minus}">−</button>`:''}<b>${v}</b>${me?`<button class="x" data-cnt="1" aria-label="${l.plus}">+</button>`:''}</div><p class="muted" style="text-align:center;margin:0">${w.u[es]}${n?` · ${v} / ${n}`:''}</p>${n?`<div class="prog" style="margin-top:8px"><i style="width:${Math.min(100,v/n*100)}%"></i></div>`:''}</div>`}
+  else if(w.t==='check'){const ck=c.chk||{},k=Object.values(ck).filter(Boolean).length;
+    h=`<div class="sec"><h3><span>${l.steps}</span><span>${k} / ${w.it.length}</span></h3><div class="prog"><i style="width:${k/w.it.length*100}%"></i></div>${w.it.map((x,j)=>`<label class="chk"><input type="checkbox" data-chk="${j}" ${ck[j]?'checked':''} ${me?'':'disabled'}><span>${esc(x[es])}</span></label>`).join('')}</div>`}
+  else if(w.t==='cap'){const cp=c.cap||{},op=cp.open||'2028-01-01',left=dayDiff(today(),op);
+    if(cp.sealed&&left>0)h=`<div class="sec"><div class="env"><div class="seal">27</div><p><b>${l.sealed}</b></p><p>${l.opens.replace('{d}',fdate(op))}</p><p class="muted">${l.left.replace('{x}',left)}</p>${me?`<button class="btn flat" data-unseal style="margin-top:10px;position:relative">${l.openNow}</button>`:''}</div></div>`;
+    else if(!me)h=`<div class="sec"><div class="env"><div class="seal">27</div><p>${cp.text?l.capPriv:l.noNotes}</p></div></div>`;
+    else h=`<div class="sec">${cp.sealed?`<p style="font:400 22px Shrikhand;color:var(--a)">${l.ready}</p>`:''}<textarea id="capt" rows="7" placeholder="${l.capPh}" style="font:18px/1.5 'Patrick Hand',cursive">${esc(cp.text||'')}</textarea>
+     <div class="row" style="margin-top:8px;align-items:end"><label style="flex:1 1 160px"><span class="muted">${l.capOpen}</span><input id="capd" type="date" value="${esc(op)}"></label>${cp.text&&!cp.sealed?`<button class="btn hot" data-seal>${l.seal}</button>`:''}</div></div>`}
+  else if(w.t==='since'){const sd=c.since||'',dd=sd?Math.max(0,dayDiff(sd,today())):null,f=c.f||{};
+    h=`<div class="sec">${dd!=null?`<div class="cnt"><b>${dd}</b></div><p class="muted" style="text-align:center;margin:0 0 8px">${l.alive}${f.name?' · '+esc(f.name):''}</p>`:''}
+     ${me?`<div class="fg"><label for="since">${l.since}</label><input id="since" type="date" value="${esc(sd)}">${w.f.map(x=>`<label>${esc(x[es+1])}</label><input data-fk="${x[0]}" value="${esc(f[x[0]]||'')}">`).join('')}</div>`:''}</div>`}
+  if(w.t==='f'){const f=c.f||{};
+    h=`<div class="sec"><h3>${l.fill}</h3>${me?`<div class="fg">${w.f.map(x=>`<label for="fk-${x[0]}">${esc(x[es+1])}</label><input id="fk-${x[0]}" data-fk="${x[0]}" type="${x[3]||'text'}" value="${esc(f[x[0]]||'')}">`).join('')}</div>`
+      :`<dl class="fv">${w.f.filter(x=>f[x[0]]).map(x=>`<div><dt>${esc(x[es+1])}</dt><dd>${esc(x[3]==='date'?fdate(f[x[0]]):f[x[0]])}</dd></div>`).join('')||`<p class="muted">${l.noNotes}</p>`}</dl>`}${w.tip&&me?`<p class="muted">${l.lookTip}</p>`:''}</div>`}
+  return h}
+function openCell(i,d,mode,from){cur={i,d,mode};const g=G[i],c=d.cells[g.id]||{},me=mode==='me',dn=!!c.done,l=L(),n=goalN(d,g);
   const head=`<div class="ph"><span class="big" style="${vars(d.theme)};background:var(--c${(i*2+Math.floor(i/5))%5})"><svg><use href="#i-${esc(iconOf(d,g))}"/></svg></span><h2>${esc(titleOf(d,g))}</h2><button class="x" data-close aria-label="${l.close}">×</button></div>`;
-  if(mode==='board'){panel.innerHTML=head+`<div class="lock"><p style="font:400 30px Shrikhand;color:var(--a)">${dn?l.done1+' ✓':l.todo}</p><p class="muted">${l.noAccess}</p></div>`;return show()}
-  let b='';
-  if(n)b+=`<div class="sec"><h3><span>${l.prog}</span><span>${log.length} / ${n}</span></h3><div class="prog"><i style="width:${Math.min(100,log.length/n*100)}%"></i></div>
-   <ol class="log">${log.map((x,j)=>`<li><span>${j+1}</span><span class="v">${esc(x)}</span>${me?`<button data-rmlog="${j}" aria-label="×">×</button>`:''}</li>`).join('')}</ol>
-   ${me?`<form id="lf" class="row" style="margin-top:8px"><input id="lin" placeholder="${l.addPh}" aria-label="${l.addPh}" required><button class="btn">${l.add}</button></form>`:''}</div>`;
+  if(mode==='board'){panel.innerHTML=head+`<div class="lock"><p style="font:400 30px Shrikhand;color:var(--a)">${dn?l.done1+' ✓':l.todo}</p><p class="muted">${l.noAccess}</p></div>`;return show(from)}
+  let b=widget(d,g,c,me,l);
   const md=c.media||[];
   b+=`<div class="sec"><h3>${l.media}</h3><div class="media">${md.map((m,j)=>{const u=url(m.id);return `<figure>${m.type==='video'?`<video src="${u}" controls playsinline preload="metadata"></video>`:`<img src="${u}" alt="">`}${me?`<span class="mb">${m.type!=='video'?`<button data-cov="${j}" class="${c.cover===m.id?'on':''}">${l.cover}</button>`:''}<button data-rmm="${j}" aria-label="×">×</button></span>`:''}</figure>`}).join('')}
    ${me?`<label class="add">${l.addMedia}<input type="file" accept="image/*,video/*" multiple hidden id="mf"></label>`:''}</div>${!md.length&&!me?`<p class="muted">${l.noMedia}</p>`:''}<p class="msg" id="mmsg"></p></div>`;
   b+=`<div class="sec"><h3>${l.notes}</h3>${me?`<textarea id="nt" rows="4" placeholder="${l.notesPh}">${esc(c.notes||'')}</textarea>`:`<p>${esc(c.notes||l.noNotes)}</p>`}</div>`;
-  if(me){const cp=c.comp||[];
+  if(me){const cp=c.comp||[],hasN=['list','money','days','km','count'].includes(g.w.t);
     b+=`<div class="sec"><h3>${l.who}</h3><small>${l.whoHelp}</small><div class="chips">${cp.map((e,j)=>`<span class="chip">${esc(e)}<button data-rmc="${j}" aria-label="×">×</button></span>`).join('')}</div>
     <form id="cf" class="row"><input type="email" id="cm" placeholder="amigo@correo.com" required aria-label="Email"><button class="btn">${l.invite}</button></form></div>
     <details class="ed"><summary>${l.edit}</summary><label class="f" for="et">${l.eTitle}</label><input id="et" value="${esc(titleOf(d,g))}">
-    <label class="f" for="en">${l.eN}</label><input id="en" type="number" min="0" max="999" inputmode="numeric" value="${n||''}"><small>${l.eNh}</small>
+    ${hasN?`<label class="f" for="en">${l.eN}</label><input id="en" type="number" min="0" max="100000" inputmode="numeric" value="${n||''}"><small>${l.eNh}</small>`:''}
     <label class="f">${l.eIcon}</label><div class="icons">${ICONS.map(k=>`<button data-ic="${k}" aria-pressed="${iconOf(d,g)===k}" aria-label="${k}"><svg><use href="#i-${k}"/></svg></button>`).join('')}</div>
     <button class="btn flat" data-reset style="margin-bottom:12px">${l.reset}</button></details>`}
   panel.innerHTML=head+b+`<div class="pfoot">${me?`<button class="btn ${dn?'':'hot'}" data-toggle>${dn?l.unmark:l.mark}</button>`:`<span class="pill">${dn?l.done1+' ✓':l.todo}</span>`}<button class="btn flat" data-close>${l.close}</button></div>`;
-  show()}
-function show(){if(!ov.classList.contains('on')){ov.classList.add('on');setTimeout(()=>panel.querySelector('[data-close]')?.focus(),0)}}
-function hide(){ov.classList.remove('on');cur=null;render()}
+  show(from)}
+
+/* the square turns over like a card and becomes the window */
+function flip(cell,open){return new Promise(res=>{
+  if(still||!cell||!cell.animate)return res();
+  const fr=cell.closest('.frame'),r=cell.getBoundingClientRect(),t=panel.getBoundingClientRect();
+  const box=document.createElement('div');box.className='flip';box.style.cssText=(fr?fr.getAttribute('style')||'':'')+';background:none';
+  box.innerHTML=`<div class="fi"><div class="ff ${cell.className}" style="${cell.getAttribute('style')||''}">${cell.innerHTML}</div><div class="fb"></div></div>`;
+  document.body.appendChild(box);
+  const A={left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'},B={left:t.left+'px',top:t.top+'px',width:t.width+'px',height:t.height+'px'};
+  const o={duration:620,easing:'cubic-bezier(.22,.9,.25,1)',fill:'forwards'};
+  const a=box.animate(open?[A,B]:[B,A],o);
+  box.firstChild.animate(open?[{transform:'rotateY(0) scale(1)'},{transform:'rotateY(100deg) scale(1.06)',offset:.5},{transform:'rotateY(180deg) scale(1)'}]:[{transform:'rotateY(180deg)'},{transform:'rotateY(80deg) scale(1.06)',offset:.5},{transform:'rotateY(0)'}],o);
+  a.onfinish=()=>{res();setTimeout(()=>box.remove(),open?80:0)}})}
+function show(from){
+  if(ov.classList.contains('on'))return;
+  if(from&&!still){ov.classList.add('on','pre');panel.scrollTop=0;
+    flip(from,true).then(()=>{ov.classList.remove('pre');panel.querySelectorAll(':scope>*').forEach((e,k)=>e.style.setProperty('--d',k));panel.classList.add('in');setTimeout(()=>panel.classList.remove('in'),1200);panel.querySelector('[data-close]')?.focus()});return}
+  ov.classList.add('on');setTimeout(()=>panel.querySelector('[data-close]')?.focus(),0)}
+function hide(){const i=cur&&cur.i;
+  const done=()=>{ov.classList.remove('on','pre');cur=null;render()};
+  if(i==null||still)return done();
+  const cell=view.querySelector(`.cell[data-i="${i}"]`);if(!cell)return done();
+  ov.classList.add('pre');flip(cell,false).then(done)}
 const reopen=()=>{if(cur&&cur.info)return;const st=panel.scrollTop,op=panel.querySelector('details.ed')?.open;if(cur&&cur.i!=null)openCell(cur.i,cur.d,cur.mode);else openCustom();panel.scrollTop=st;const e=panel.querySelector('details.ed');if(e&&op)e.open=true};
 
 function toggleDone(g,force){const c=cellOf(S,g.id),before=lineInfo(S).n;c.done=force??!c.done;save();
   if(c.done){burst(60);if(lineInfo(S).n>before){setTimeout(()=>{bingo();burst(220)},250)}}}
+const auto=g=>{const p=prog(S,g);if(p!=null&&p>=1&&!cellOf(S,g.id).done)toggleDone(g,true)};
 
 /* customize panel */
 function openCustom(){cur={custom:true};const t=S.theme,l=L(),pa=P[t.preset];
@@ -379,7 +487,7 @@ $('#bCustom').addEventListener('click',openCustom);
 $('#bPhoto').addEventListener('click',()=>{const s=$('#shot');s.innerHTML=board(S,'me')+`<p class="wm">${L().shotH}</p>`;s.classList.add('on')});
 $('#shot').addEventListener('click',e=>e.currentTarget.classList.remove('on'));
 view.addEventListener('click',e=>{const c=e.target.closest('.cell');
-  if(c){const i=+c.dataset.i;if(tab==='friends'&&viewing)return openCell(i,viewing,viewing.access);if(preview!=null)return openCell(i,S,S.friends[preview].access);return openCell(i,S,'me')}
+  if(c){const i=+c.dataset.i;if(tab==='friends'&&viewing)return openCell(i,viewing,viewing.access,c);if(preview!=null)return openCell(i,S,S.friends[preview].access,c);return openCell(i,S,'me',c)}
   const f=e.target.closest('[data-f]');if(f){viewing=DEMO[+f.dataset.f];render();return}
   if(e.target.closest('[data-back]')){viewing=null;render();return}
   if(e.target.closest('[data-exit]')){preview=null;tab='share';render();return}
@@ -404,34 +512,51 @@ ov.addEventListener('click',e=>{
   const g=G[cur.i],c=cellOf(S,g.id);
   if(q('[data-toggle]')){toggleDone(g);render();reopen();return}
   if(q('[data-rmlog]')){c.log.splice(+q('[data-rmlog]').dataset.rmlog,1)}
+  else if(q('[data-madd]')){(c.money||=[]).push({v:+q('[data-madd]').dataset.madd,d:today(),t:''})}
+  else if(q('[data-mdel]'))c.money.splice(+q('[data-mdel]').dataset.mdel,1);
+  else if(q('[data-kdel]'))c.km.splice(+q('[data-kdel]').dataset.kdel,1);
+  else if(q('[data-rate]')){const[j,r]=q('[data-rate]').dataset.rate.split(',').map(Number);const x=item(c.log[j]);x.r=x.r===r?0:r;c.log[j]=x}
+  else if(q('[data-day]')){const j=+q('[data-day]').dataset.day;(c.days||=[])[j]=c.days[j]?0:1;for(let k=0;k<c.days.length;k++)c.days[k]=c.days[k]?1:0}
+  else if(q('[data-cnt]'))c.cnt=Math.max(0,(c.cnt||0)+ +q('[data-cnt]').dataset.cnt);
+  else if(q('[data-seal]')){c.cap={...(c.cap||{}),open:(c.cap&&c.cap.open)||'2028-01-01',sealed:true}}
+  else if(q('[data-unseal]'))c.cap.sealed=false;
   else if(q('[data-rmm]')){const m=c.media.splice(+q('[data-rmm]').dataset.rmm,1)[0];if(c.cover===m.id)c.cover=null;delM(m.id)}
   else if(q('[data-cov]')){const id=c.media[+q('[data-cov]').dataset.cov].id;c.cover=c.cover===id?null:id}
   else if(q('[data-rmc]'))c.comp.splice(+q('[data-rmc]').dataset.rmc,1);
   else if(q('[data-ic]'))c.icon=q('[data-ic]').dataset.ic;
   else if(q('[data-reset]')){delete c.title;delete c.n;delete c.icon}
-  else return;save();render();reopen()});
+  else return;save();auto(g);render();reopen()});
 ov.addEventListener('input',e=>{
   if(cur&&cur.custom){if(e.target.id==='ct')S.theme.title=e.target.value;else if(e.target.id==='cs')S.theme.sub=e.target.value;else if(e.target.id==='acc')S.theme.accent=e.target.value;else return;save();render();return}
   if(!cur||cur.mode!=='me')return;const g=G[cur.i],c=cellOf(S,g.id);
   if(e.target.id==='nt'){c.notes=e.target.value;save()}
+  if(e.target.dataset.fk){(c.f||={})[e.target.dataset.fk]=e.target.value;save()}
+  if(e.target.id==='capt'){c.cap={...(c.cap||{}),text:e.target.value};save();const sb=panel.querySelector('[data-seal]');if(!!e.target.value!==!!sb&&!c.cap.sealed){const v=e.target.value,pos=e.target.selectionStart;reopen();const t=$('#capt');if(t){t.focus();t.setSelectionRange(pos,pos)}}}
   if(e.target.id==='et'){c.title=e.target.value;save();render();panel.querySelector('.ph h2').textContent=titleOf(S,g)}});
 ov.addEventListener('change',async e=>{
+  if(cur&&cur.mode==='me'&&cur.i!=null){const g=G[cur.i],c=cellOf(S,g.id);
+    if(e.target.dataset.chk!=null){(c.chk||={})[e.target.dataset.chk]=e.target.checked;save();auto(g);render();reopen();return}
+    if(e.target.id==='capd'){c.cap={...(c.cap||{}),open:e.target.value};save();return}
+    if(e.target.id==='since'){c.since=e.target.value;save();render();reopen();return}}
   if(cur&&cur.custom&&e.target.id==='bgf'){const f=e.target.files[0];if(!f)return;try{const b=await shrink(f),id=uid();if(S.theme.bg)delM(S.theme.bg);await putM(id,b);S.theme.bg=id;save();render();reopen()}catch(_){$('#bmsg').textContent=L().full}return}
   if(!cur||cur.mode!=='me')return;const g=G[cur.i],c=cellOf(S,g.id);
-  if(e.target.id==='en'){const old=goalN(S,g),v=Math.max(0,Math.min(999,parseInt(e.target.value)||0));
-    if(c.title&&old)c.title=c.title.replace(new RegExp('\\b'+old+'\\b'),v||'');c.n=v;save();render();reopen();return}
+  if(e.target.id==='en'){const old=goalN(S,g),v=Math.max(0,Math.min(100000,parseInt(e.target.value)||0));
+    if(c.title&&old)c.title=c.title.replace(fm(old),fm(v)).replace(new RegExp('\\b'+old+'\\b'),v);c.n=v;save();auto(g);render();reopen();return}
   if(e.target.id==='mf'){const md=(c.media||=[]);let fail=false;
     for(const f of e.target.files){try{const vid=f.type.startsWith('video'),b=vid?f:await shrink(f),id=uid();if(!(await putM(id,b))){fail=true;continue}md.push({id,type:vid?'video':'image'});if(!vid&&!c.cover)c.cover=id}catch(_){fail=true}}
     save();render();reopen();if(fail)$('#mmsg').textContent=L().full}});
 ov.addEventListener('submit',e=>{e.preventDefault();if(!cur||cur.mode!=='me')return;const g=G[cur.i],c=cellOf(S,g.id);
-  if(e.target.id==='lf'){const v=$('#lin').value.trim();if(!v)return;(c.log||=[]).push(v);const n=goalN(S,g);save();if(n&&c.log.length>=n&&!c.done)toggleDone(g,true);render();reopen();setTimeout(()=>$('#lin')?.focus(),0)}
+  if(e.target.id==='lf'){const v=$('#lin').value.trim();if(!v)return;(c.log||=[]).push({t:v,r:0});save();auto(g);render();reopen();setTimeout(()=>$('#lin')?.focus(),0)}
+  if(e.target.id==='mf2'){const v=parseFloat($('#mv').value);if(!v)return;(c.money||=[]).push({v,d:today(),t:$('#mn').value.trim()});save();auto(g);render();reopen()}
+  if(e.target.id==='kf'){const v=parseFloat($('#kv').value);if(!(v>0))return;(c.km||=[]).push({v,d:today()});save();auto(g);render();reopen()}
   if(e.target.id==='cf'){const m=$('#cm').value.trim().toLowerCase();const a=(c.comp||=[]);if(!a.includes(m))a.push(m);save();reopen()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#shot').classList.contains('on'))$('#shot').classList.remove('on');else if(ov.classList.contains('on'))hide()});
 
 /* PWA: install button and offline cache */
 let deferred=null;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#bInstall').classList.add('on')});
-if(isIOS&&!standalone)$('#bInstall').classList.add('on');
+const canInst=!/claude|anthropic/.test(location.hostname);
+if(isIOS&&!standalone&&canInst)$('#bInstall').classList.add('on');
 $('#bInstall').addEventListener('click',async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('#bInstall').classList.remove('on');return}
   cur={info:true};panel.innerHTML=`<div class="ph"><h2 style="font:400 28px/1.05 Shrikhand;color:var(--a)">${L().iosT}</h2><button class="x" data-close aria-label="${L().close}">×</button></div><p style="font-size:18px;line-height:1.7">${L().ios}</p><div class="pfoot"><button class="btn hot" data-close>OK</button></div>`;show()});
 addEventListener('appinstalled',()=>$('#bInstall').classList.remove('on'));
