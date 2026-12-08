@@ -83,6 +83,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:2px solid var(--line
 <header class="bar">
   <span class="logo">bingo&nbsp;27</span>
   <div class="acts">
+    <span class="sync" id="sync" aria-live="polite"></span>
     <div class="lang" role="group" aria-label="Idioma / Language"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
     <button class="btn inst" id="bInstall">Instalar app</button>
     <button class="btn" id="bCustom">Personalizar</button>
@@ -231,22 +232,40 @@ dl.fv{margin:0;display:grid;gap:6px}dl.fv div{display:flex;justify-content:space
 @keyframes pop{0%{transform:scale(.2) rotate(-14deg);opacity:0}25%{transform:scale(1.1) rotate(-6deg);opacity:1}80%{transform:scale(1) rotate(-6deg);opacity:1}100%{transform:scale(1.2) rotate(-6deg);opacity:0}}
 </style>
 <div class="shot" id="shot"></div>
+<style>
+.auth{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) calc(30px + env(safe-area-inset-bottom))}
+.auth[hidden]{display:none}
+.auth-in{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(22px,5vw,64px);align-items:center;min-height:calc(100vh - 60px)}
+.auth-art .frame{transform:rotate(-2.5deg);pointer-events:none;max-width:520px}
+.auth-f h1{font:400 clamp(36px,6vw,58px)/1.02 Shrikhand,cursive;color:var(--a);text-shadow:3px 3px 0 var(--k);margin:14px 0 10px}
+.auth-f>p{font-size:18px;margin:0 0 18px}
+.auth-f .seg{margin-bottom:6px}
+.auth-f form{background:var(--p);border:2px solid var(--k);border-radius:20px;padding:6px 18px 18px;box-shadow:6px 6px 0 var(--k)}
+.lnk{background:none;border:0;color:var(--k);text-decoration:underline;min-height:44px;margin-top:6px;font-weight:600;padding:0}
+.sync{font-size:13px;opacity:.75;white-space:nowrap}
+.gi{width:34px;height:34px;flex:none;fill:none;stroke:var(--k);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gcard{font:inherit;color:inherit;cursor:pointer}
+body.authing{overflow:hidden}
+@media(max-width:760px){.auth-in{grid-template-columns:1fr;min-height:0}.auth-art{order:2;width:min(100%,380px);margin:8px auto 0}}
+</style>
+<div class="auth" id="auth" hidden></div>
 <canvas id="fx"></canvas>
+<script src="vendor/supabase.js"></script>
 <div class="bingo" id="bingo"><span>BINGO!</span></div>
 
 <script>
 {
 const T={
-es:{mine:'Mi bingo',friends:'Amigos',share:'Compartir',custom:'Personalizar',photo:'Modo foto',hint:'Toca una casilla para abrirla: apunta cosas, sube fotos y séllala cuando la cumplas.',done:'casillas',lines:'líneas de bingo',mark:'¡Hecho! Sellar casilla',unmark:'Quitar el sello',done1:'Completada',todo:'Aún sin completar',prog:'Progreso',addPh:'Escribe y pulsa Añadir',add:'Añadir',media:'Fotos y vídeos',addMedia:'+ Fotos o vídeos',cover:'Portada',notes:'Notas',notesPh:'¿Qué pasó? ¿Con quién? ¿Qué no quieres olvidar?',noNotes:'Sin notas todavía.',noMedia:'Sin fotos todavía.',who:'Quién estuvo contigo',whoHelp:'Invítale por correo: verá solo esta casilla y podrá añadir sus fotos y anécdotas.',invite:'Invitar',edit:'Editar casilla',eTitle:'Texto de la casilla',eN:'Meta numérica (opcional)',eNh:'Por ejemplo 20 si quieres leer 20 libros. Se actualiza el texto solo.',eIcon:'Dibujo',reset:'Volver a la propuesta original',close:'Cerrar',noAccess:'Tienes acceso solo al tablero: puedes ver si está completada, pero no lo que hay dentro.',
-proto:'Prototipo: todo se guarda solo en este navegador y las invitaciones no se envían de verdad. Las amigas son de ejemplo.',
+es:{mine:'Mi bingo',friends:'Amigos',share:'Compartir',custom:'Personalizar',photo:'Modo foto',hint:'Toca una casilla para abrirla: apunta cosas, sube fotos y séllala cuando la cumplas.',done:'casillas',lines:'líneas de bingo',mark:'¡Hecho! Sellar casilla',unmark:'Quitar el sello',done1:'Completada',todo:'Aún sin completar',prog:'Progreso',addPh:'Escribe y pulsa Añadir',add:'Añadir',media:'Fotos y vídeos',addMedia:'+ Fotos o vídeos',cover:'Portada',notes:'Notas',notesPh:'¿Qué pasó? ¿Con quién? ¿Qué no quieres olvidar?',noNotes:'Sin notas todavía.',noMedia:'Sin fotos todavía.',who:'Quién estuvo contigo',whoHelp:'Añade su correo: cuando entre en bingo 27 verá solo esta casilla y podrá subir sus fotos.',invite:'Invitar',edit:'Editar casilla',eTitle:'Texto de la casilla',eN:'Meta numérica (opcional)',eNh:'Por ejemplo 20 si quieres leer 20 libros. Se actualiza el texto solo.',eIcon:'Dibujo',reset:'Volver a la propuesta original',close:'Cerrar',noAccess:'Tienes acceso solo al tablero: puedes ver si está completada, pero no lo que hay dentro.',
+proto:'',
 cTitle:'Personaliza tu cartón',cTheme:'Tema',cAccent:'Color principal',cCells:'Color de las casillas',mix:'Variados',match:'A juego',cPat:'Marco',pat:{gingham:'Vichy',dots:'Lunares',stripes:'Rayas',solid:'Liso'},cFont:'Letra',hand:'Manuscrita',clean:'Moderna',cBg:'Foto de fondo',bgAdd:'Elegir foto',bgDel:'Quitar foto',cT:'Título',cS:'Frase',restore:'Restaurar el diseño original',
 fTitle:'Bingos de tus amigos',fHelp:'Aquí salen quienes han compartido su bingo contigo.',see:'Ver su bingo',back:'Volver',accB:'Solo tablero',accD:'Tablero y detalle',sees:'te dio acceso a',
-sTitle:'¿Quién ve tu bingo?',priv:'Totalmente privado',privH:'Solo tú ves el cartón y todo lo que apuntas.',frs:'Con los amigos que elijas',frsH:'Cada persona tiene su propio nivel de acceso.',ppl:'Personas con acceso',pplH:'Solo tablero: ve las casillas y cuáles has sellado. Tablero y detalle: además abre cada casilla y ve libros, notas, fotos y vídeos.',give:'Dar acceso',seeAs:'Ver como',privNote:'Mientras sea privado, estas personas no ven nada.',none:'Aún no has invitado a nadie.',prev:'Vista previa: así ve tu bingo',exit:'Salir',locked:'Este bingo es privado',lockedH:'Nadie más puede verlo.',full:'No cabe más en el espacio de este navegador. En la app real irá a la nube.',shotH:'Haz captura o graba la pantalla · toca para salir',inst:'Instalar app',iosT:'Instálala en tu iPhone',ios:'1. Pulsa el botón Compartir de Safari (el cuadrado con la flecha).<br>2. Elige «Añadir a pantalla de inicio».<br>3. Pulsa «Añadir». Te saldrá bingo 27 como una app más.',sub:'Pequeños pasos, gran año',mLeft:'Te faltan {x} €',mDone:'¡Meta conseguida!',mAmt:'Cantidad (€)',mNote:'¿De dónde sale? (opcional)',moves:'Lo que has ido guardando',dDone:'días hechos',streak:'Mejor racha',kmBest:'Tu mejor carrera',kmAdd:'Km de hoy',runs:'Tus carreras',capOpen:'Se abre el',seal:'Sellar la carta',sealed:'Carta sellada',opens:'Se abre el {d}',left:'faltan {x} días',openNow:'Abrirla ya',ready:'¡Ya puedes leerla!',capPh:'Querida yo del futuro…',capPriv:'Esta carta es privada.',since:'La tengo desde',alive:'días contigo',fill:'Detalles',steps:'Pasos',list:'Lista',sess:'Llevas',plus:'Sumar uno',minus:'Restar uno',lookTip:'Sube un antes y un después en Fotos.'},
-en:{mine:'My bingo',friends:'Friends',share:'Share',custom:'Customize',photo:'Photo mode',hint:'Tap a square to open it: log things, add photos and stamp it when you do it.',done:'squares',lines:'bingo lines',mark:'Done! Stamp it',unmark:'Remove stamp',done1:'Completed',todo:'Not done yet',prog:'Progress',addPh:'Type and press Add',add:'Add',media:'Photos and videos',addMedia:'+ Photos or videos',cover:'Cover',notes:'Notes',notesPh:'What happened? Who with? What do you want to remember?',noNotes:'No notes yet.',noMedia:'No photos yet.',who:'Who was with you',whoHelp:'Invite them by email: they see only this square and can add their own photos and stories.',invite:'Invite',edit:'Edit square',eTitle:'Square text',eN:'Number goal (optional)',eNh:'For example 20 if you want to read 20 books. The text updates itself.',eIcon:'Doodle',reset:'Back to the original suggestion',close:'Close',noAccess:'You can see the board only: whether it is done, not what is inside.',
-proto:'Prototype: everything is saved only in this browser and invites are not really sent. Friends are examples.',
+sTitle:'¿Quién ve tu bingo?',priv:'Totalmente privado',privH:'Solo tú ves el cartón y todo lo que apuntas.',frs:'Con los amigos que elijas',frsH:'Cada persona tiene su propio nivel de acceso.',ppl:'Personas con acceso',pplH:'Solo tablero: ve las casillas y cuáles has sellado. Tablero y detalle: además abre cada casilla y ve libros, notas, fotos y vídeos.',give:'Dar acceso',seeAs:'Ver como',privNote:'Mientras sea privado, estas personas no ven nada.',none:'Aún no has invitado a nadie.',prev:'Vista previa: así ve tu bingo',exit:'Salir',locked:'Este bingo es privado',lockedH:'Nadie más puede verlo.',full:'No cabe más en el espacio de este navegador. En la app real irá a la nube.',shotH:'Haz captura o graba la pantalla · toca para salir',inst:'Instalar app',iosT:'Instálala en tu iPhone',ios:'1. Pulsa el botón Compartir de Safari (el cuadrado con la flecha).<br>2. Elige «Añadir a pantalla de inicio».<br>3. Pulsa «Añadir». Te saldrá bingo 27 como una app más.',sub:'Pequeños pasos, gran año',mLeft:'Te faltan {x} €',mDone:'¡Meta conseguida!',mAmt:'Cantidad (€)',mNote:'¿De dónde sale? (opcional)',moves:'Lo que has ido guardando',dDone:'días hechos',streak:'Mejor racha',kmBest:'Tu mejor carrera',kmAdd:'Km de hoy',runs:'Tus carreras',capOpen:'Se abre el',seal:'Sellar la carta',sealed:'Carta sellada',opens:'Se abre el {d}',left:'faltan {x} días',openNow:'Abrirla ya',ready:'¡Ya puedes leerla!',capPh:'Querida yo del futuro…',capPriv:'Esta carta es privada.',since:'La tengo desde',alive:'días contigo',fill:'Detalles',steps:'Pasos',list:'Lista',sess:'Llevas',plus:'Sumar uno',minus:'Restar uno',lookTip:'Sube un antes y un después en Fotos.',aH:'Tu año, en un cartón',aP:'Crea tu bingo de metas para 2027, apunta cada paso y compártelo con quien tú quieras.',aUp:'Crear cuenta',aIn:'Entrar',aName:'Tu nombre',aMail:'Correo',aPw:'Contraseña',aNewPw:'Nueva contraseña (mínimo 6 caracteres)',aGoUp:'Crear mi bingo',aGoIn:'Entrar',aGoForgot:'Enviarme un enlace',aGoNew:'Guardar contraseña',aForgot:'¿Has olvidado la contraseña?',aCheck:'Te hemos enviado un correo. Ábrelo para confirmar tu cuenta y vuelve aquí.',aSent:'Si ese correo tiene cuenta, te llegará un enlace para cambiar la contraseña.',eCred:'Correo o contraseña incorrectos.',eExists:'Ya hay una cuenta con ese correo. Prueba a entrar.',ePw:'La contraseña necesita al menos 6 caracteres.',eRate:'Demasiados intentos. Espera un momento y vuelve a probar.',eConf:'Tienes que confirmar tu correo antes de entrar. Mira tu bandeja de entrada.',eGen:'No se ha podido: ',sOk:'Guardado',sIng:'Guardando…',sErr:'Sin conexión: se guardará luego',cSound:'Sonidos',on:'Sí',off:'No',acc:'Tu cuenta',logout:'Cerrar sesión',delAcc:'Borrar mi cuenta',delQ:'Se borrarán para siempre tu cartón, tus notas, fotos y vídeos. Escribe BORRAR para confirmar.',delW:'BORRAR',delGo:'Borrar todo',gTitle:'Casillas a las que te han invitado',gFrom:'de',fNone:'Aún nadie ha compartido su bingo contigo. Cuando alguien te dé acceso con tu correo, aparecerá aquí.',loading:'Cargando…',upl:'Subiendo…',big:'Ese archivo pasa de 50 MB.',upErr:'No se ha podido. Revisa tu conexión y vuelve a probar.',invNote:'Tendrá acceso cuando entre en bingo 27 con ese correo. Pásale el enlace de la app.'},
+en:{mine:'My bingo',friends:'Friends',share:'Share',custom:'Customize',photo:'Photo mode',hint:'Tap a square to open it: log things, add photos and stamp it when you do it.',done:'squares',lines:'bingo lines',mark:'Done! Stamp it',unmark:'Remove stamp',done1:'Completed',todo:'Not done yet',prog:'Progress',addPh:'Type and press Add',add:'Add',media:'Photos and videos',addMedia:'+ Photos or videos',cover:'Cover',notes:'Notes',notesPh:'What happened? Who with? What do you want to remember?',noNotes:'No notes yet.',noMedia:'No photos yet.',who:'Who was with you',whoHelp:'Add their email: when they sign in to bingo 27 they see only this square and can add their photos.',invite:'Invite',edit:'Edit square',eTitle:'Square text',eN:'Number goal (optional)',eNh:'For example 20 if you want to read 20 books. The text updates itself.',eIcon:'Doodle',reset:'Back to the original suggestion',close:'Close',noAccess:'You can see the board only: whether it is done, not what is inside.',
+proto:'',
 cTitle:'Customize your card',cTheme:'Theme',cAccent:'Main colour',cCells:'Square colours',mix:'Mixed',match:'Matching',cPat:'Frame',pat:{gingham:'Gingham',dots:'Polka dots',stripes:'Stripes',solid:'Plain'},cFont:'Lettering',hand:'Handwritten',clean:'Modern',cBg:'Background photo',bgAdd:'Choose photo',bgDel:'Remove photo',cT:'Title',cS:'Tagline',restore:'Restore original design',
 fTitle:'Your friends’ bingos',fHelp:'People who shared their bingo with you show up here.',see:'See their bingo',back:'Back',accB:'Board only',accD:'Board and details',sees:'gave you',
-sTitle:'Who sees your bingo?',priv:'Fully private',privH:'Only you see the card and everything you log.',frs:'Friends you choose',frsH:'Each person gets their own access level.',ppl:'People with access',pplH:'Board only: sees the squares and which ones you stamped. Board and details: can also open each square and see books, notes, photos and videos.',give:'Give access',seeAs:'View as',privNote:'While private, these people see nothing.',none:'You have not invited anyone yet.',prev:'Preview: this is what',exit:'Exit',locked:'This bingo is private',lockedH:'Nobody else can see it.',full:'This browser is out of space. In the real app it goes to the cloud.',shotH:'Screenshot or screen-record · tap to exit',inst:'Install app',iosT:'Install it on your iPhone',ios:'1. Tap Safari’s Share button (the square with the arrow).<br>2. Choose “Add to Home Screen”.<br>3. Tap “Add”. bingo 27 will show up like any other app.',sub:'Small steps, big year',mLeft:'{x} € to go',mDone:'Goal reached!',mAmt:'Amount (€)',mNote:'Where from? (optional)',moves:'What you have saved so far',dDone:'days done',streak:'Best streak',kmBest:'Your best run',kmAdd:'Today’s km',runs:'Your runs',capOpen:'Opens on',seal:'Seal the letter',sealed:'Letter sealed',opens:'Opens on {d}',left:'{x} days to go',openNow:'Open it now',ready:'You can read it now!',capPh:'Dear future me…',capPriv:'This letter is private.',since:'I’ve had it since',alive:'days with you',fill:'Details',steps:'Steps',list:'List',sess:'So far',plus:'Add one',minus:'Remove one',lookTip:'Add a before and after in Photos.'}};
+sTitle:'Who sees your bingo?',priv:'Fully private',privH:'Only you see the card and everything you log.',frs:'Friends you choose',frsH:'Each person gets their own access level.',ppl:'People with access',pplH:'Board only: sees the squares and which ones you stamped. Board and details: can also open each square and see books, notes, photos and videos.',give:'Give access',seeAs:'View as',privNote:'While private, these people see nothing.',none:'You have not invited anyone yet.',prev:'Preview: this is what',exit:'Exit',locked:'This bingo is private',lockedH:'Nobody else can see it.',full:'This browser is out of space. In the real app it goes to the cloud.',shotH:'Screenshot or screen-record · tap to exit',inst:'Install app',iosT:'Install it on your iPhone',ios:'1. Tap Safari’s Share button (the square with the arrow).<br>2. Choose “Add to Home Screen”.<br>3. Tap “Add”. bingo 27 will show up like any other app.',sub:'Small steps, big year',mLeft:'{x} € to go',mDone:'Goal reached!',mAmt:'Amount (€)',mNote:'Where from? (optional)',moves:'What you have saved so far',dDone:'days done',streak:'Best streak',kmBest:'Your best run',kmAdd:'Today’s km',runs:'Your runs',capOpen:'Opens on',seal:'Seal the letter',sealed:'Letter sealed',opens:'Opens on {d}',left:'{x} days to go',openNow:'Open it now',ready:'You can read it now!',capPh:'Dear future me…',capPriv:'This letter is private.',since:'I’ve had it since',alive:'days with you',fill:'Details',steps:'Steps',list:'List',sess:'So far',plus:'Add one',minus:'Remove one',lookTip:'Add a before and after in Photos.',aH:'Your year, on one card',aP:'Make your 2027 goals bingo, log every step and share it with whoever you like.',aUp:'Sign up',aIn:'Log in',aName:'Your name',aMail:'Email',aPw:'Password',aNewPw:'New password (at least 6 characters)',aGoUp:'Create my bingo',aGoIn:'Log in',aGoForgot:'Send me a link',aGoNew:'Save password',aForgot:'Forgot your password?',aCheck:'We sent you an email. Open it to confirm your account, then come back.',aSent:'If that email has an account, a reset link is on its way.',eCred:'Wrong email or password.',eExists:'There is already an account with that email. Try logging in.',ePw:'The password needs at least 6 characters.',eRate:'Too many tries. Wait a moment and try again.',eConf:'Confirm your email before logging in. Check your inbox.',eGen:'That did not work: ',sOk:'Saved',sIng:'Saving…',sErr:'Offline: will save later',cSound:'Sounds',on:'On',off:'Off',acc:'Your account',logout:'Log out',delAcc:'Delete my account',delQ:'Your card, notes, photos and videos will be deleted forever. Type DELETE to confirm.',delW:'DELETE',delGo:'Delete everything',gTitle:'Squares you were invited to',gFrom:'from',fNone:'Nobody has shared their bingo with you yet. When someone gives your email access, it shows up here.',loading:'Loading…',upl:'Uploading…',big:'That file is over 50 MB.',upErr:'That did not work. Check your connection and try again.',invNote:'They get access when they sign in to bingo 27 with that email. Send them the app link.'}};
 
 const G=[
 ['libros','book',12,'Leer {n} libros','Read {n} books',{t:'list',rate:1,ph:['Título y autor','Title and author']}],
@@ -288,29 +307,94 @@ const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.
 
 const KEY='bingo27-v2';
 const defTheme=()=>({preset:'mandarina',accent:'',cells:'mix',pat:'gingham',font:'hand',bg:null,title:'',sub:''});
-const blank=()=>({lang:'es',theme:defTheme(),cells:{libre:{done:true}},privacy:'private',friends:[{email:'selina@ejemplo.com',access:'detail'},{email:'marta@ejemplo.com',access:'board'}]});
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.cells)S=blank();S.theme={...defTheme(),...S.theme};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const blank=()=>({lang:(navigator.language||'es').startsWith('es')?'es':'en',sound:true,theme:defTheme(),cells:{libre:{done:true}},privacy:'private',friends:[]});
+let S=blank();
+let ME=null,BID=null,pushT=0,pushing=false,again=false,pushed={cells:{},sum:'',priv:'',friends:'[]',guests:{}};
+const CK=()=>'bingo27-cache-'+(ME?ME.id:'anon');
+const save=()=>{try{localStorage.setItem(CK(),JSON.stringify(S))}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,700);return true};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=()=>T[S.lang];
 const cellOf=(d,id)=>(d.cells[id]||={});
 
-/* media: IndexedDB, with memory fallback */
-const mem=new Map(),U={};let db=null;
-function openDB(){return new Promise(r=>{try{const q=indexedDB.open('bingo27',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})}
-function putM(id,blob){mem.set(id,blob);return new Promise(r=>{if(!db)return r(true);try{const tx=db.transaction('m','readwrite');tx.objectStore('m').put(blob,id);tx.oncomplete=()=>r(true);tx.onerror=()=>r(false)}catch(e){r(false)}})}
-function getM(id){return new Promise(r=>{if(!db)return r(null);try{const q=db.transaction('m').objectStore('m').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
-function delM(id){mem.delete(id);if(U[id]){URL.revokeObjectURL(U[id]);delete U[id]}try{db&&db.transaction('m','readwrite').objectStore('m').delete(id)}catch(e){}}
-const url=id=>{if(!id)return'';if(!U[id]&&mem.has(id))U[id]=URL.createObjectURL(mem.get(id));return U[id]||''};
+/* cloud: Supabase */
+const SB_URL='https://ybjfslydcbxdrpemyxgo.supabase.co',SB_KEY='sb_publishable_3L1To_2_HOsiugi1sbA-mw_JeHLtpq_';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bingo27-auth',detectSessionInUrl:true}}):null;
+const U={};
+const url=p=>p?U[p]||'':'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.84)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+async function sign(paths){paths=[...new Set(paths.filter(p=>p&&!U[p]))];for(let i=0;i<paths.length;i+=100){const {data}=await sb.storage.from('media').createSignedUrls(paths.slice(i,i+100),43200);(data||[]).forEach(x=>{if(x.signedUrl)U[x.path]=x.signedUrl})}}
+const allPaths=d=>Object.values(d.cells).flatMap(c=>[...(c.media||[]).map(m=>m.id),c.cover]).filter(Boolean);
+async function upload(bid,cell,file){const vid=(file.type||'').startsWith('video');const blob=vid?file:await shrink(file);
+  const ext=vid?((file.name||'').split('.').pop()||'mp4').toLowerCase():'jpg',type=vid?(file.type||'video/mp4'):'image/jpeg';
+  const path=`${bid}/${cell}/${crypto.randomUUID()}.${ext}`;
+  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:type,upsert:false});if(error)throw error;
+  U[path]=URL.createObjectURL(blob);if(cell==='_bg')return{path};
+  const r=await sb.from('media').insert({board_id:bid,cell_id:cell,path,type:vid?'video':'image'}).select('id').single();
+  if(r.error){await sb.storage.from('media').remove([path]);throw r.error}
+  return{id:path,mid:r.data.id,type:vid?'video':'image',author:ME.id}}
+const removeMedia=m=>{sb.from('media').delete().eq('id',m.mid).then(()=>sb.storage.from('media').remove([m.id])).catch(()=>{})};
+const delM=p=>{if(p&&sb)sb.storage.from('media').remove([p]).catch(()=>{})};
+/* old prototype photos kept in this browser, moved to the cloud on first login */
+function idbGet(id){return new Promise(r=>{try{const q=indexedDB.open('bingo27',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>{try{const g=q.result.transaction('m').objectStore('m').get(id);g.onsuccess=()=>r(g.result||null);g.onerror=()=>r(null)}catch(e){r(null)}};q.onerror=()=>r(null)}catch(e){r(null)}})}
 
-/* friends (examples) */
-const DEMO=[
- {name:'Selina',email:'selina@ejemplo.com',access:'detail',theme:{...defTheme(),preset:'chicle',pat:'dots',sub:''},cells:{libre:{done:true},libros:{n:20,done:false,log:['Normal People — Sally Rooney','Klara and the Sun — K. Ishiguro','Momo — Michael Ende','Circe — Madeline Miller','La sombra del viento — C. R. Zafón','Patria — F. Aramburu','Kafka en la orilla — H. Murakami','El infinito en un junco — I. Vallejo','Die Mittagsfrau — Julia Franck']},pais:{done:true,notes:'Marruecos: Marrakech y una noche en el desierto de Merzouga mirando las estrellas.'},concierto:{done:true,notes:'Concierto con mi hermana, acabamos sin voz.'},picnic:{done:true},mar:{done:true},receta:{done:true,log:[{t:'Arroz al horno',r:5},{t:'Käsespätzle',r:4},{t:'Pad thai',r:4}]},amanecer:{done:true,f:{where:'Playa de la Malvarrosa',date:'2027-06-24',time:'06:41'}},correr:{done:true,km:[{v:3,d:'2027-02-10'},{v:5.2,d:'2027-03-02'}]},diario:{days:[1,1,1,1,1,0,1,1,1,1,1,1]},ahorro:{money:[{v:150,d:'2027-01-31',t:'Nómina de enero'},{v:120,d:'2027-02-28',t:'Nómina de febrero'},{v:45,d:'2027-03-05',t:'Vendí ropa en Vinted'}]}}},
- {name:'Marta',email:'marta@ejemplo.com',access:'board',theme:{...defTheme(),preset:'cielo',pat:'stripes'},cells:{libre:{done:true},planta:{done:true},armario:{done:true},hobby:{done:true},detox:{done:true},miedo:{done:true},deporte:{done:true}}}
-];
+const SUMK=['done','title','n','icon'];
+function split(c){const a={},b={};for(const k in c){if(k==='media'||k==='comp')continue;(SUMK.includes(k)?a:b)[k]=c[k]}return{a,b}}
+function summary(){const cells={};for(const g of G){const {a}=split(S.cells[g.id]||{});a.t=titleOf(S,g);a.ic=iconOf(S,g);cells[g.id]=a}return{v:1,lang:S.lang,sound:S.sound,theme:S.theme,cells}}
+function build(sm,det,md){const st={lang:sm.lang||S.lang,sound:sm.sound!==false,theme:{...defTheme(),...(sm.theme||{})},cells:{},privacy:'private',friends:[]};
+  for(const id in(sm.cells||{})){const x=sm.cells[id],c={};for(const k of SUMK)if(x[k]!=null)c[k]=x[k];st.cells[id]=c}
+  for(const r of det||[])Object.assign(st.cells[r.cell_id]||=({}),r.data||{});
+  for(const m of md||[])((st.cells[m.cell_id]||=({})).media||=[]).push({id:m.path,mid:m.id,type:m.type,author:m.author});
+  return st}
+function setSync(k){const el=$('#sync');if(!el)return;el.textContent=k?L()[{ok:'sOk',ing:'sIng',err:'sErr'}[k]]:'';el.dataset.k=k||''}
+async function push(){if(!sb||!ME||!BID)return;if(pushing){again=true;return}pushing=true;clearTimeout(pushT);setSync('ing');
+  try{const now=()=>new Date().toISOString();
+    const sum=JSON.stringify(summary());
+    if(sum!==pushed.sum||S.privacy!==pushed.priv){const {error}=await sb.from('boards').update({summary:JSON.parse(sum),privacy:S.privacy,owner_name:ME.name,updated_at:now()}).eq('id',BID);if(error)throw error;pushed.sum=sum;pushed.priv=S.privacy}
+    const rows=[];for(const g of G){const {b}=split(S.cells[g.id]||{}),j=JSON.stringify(b);if(j!==(pushed.cells[g.id]||'{}'))rows.push({board_id:BID,cell_id:g.id,data:b,updated_at:now()})}
+    if(rows.length){const {error}=await sb.from('cell_details').upsert(rows);if(error)throw error;rows.forEach(r=>pushed.cells[r.cell_id]=JSON.stringify(r.data))}
+    const fr=JSON.stringify(S.friends);if(fr!==pushed.friends){const old=JSON.parse(pushed.friends||'[]'),del=old.filter(o=>!S.friends.some(n=>n.email===o.email)).map(o=>o.email);
+      if(del.length){const {error}=await sb.from('shares').delete().eq('board_id',BID).in('email',del);if(error)throw error}
+      if(S.friends.length){const {error}=await sb.from('shares').upsert(S.friends.map(f=>({board_id:BID,email:f.email,access:f.access})));if(error)throw error}
+      pushed.friends=fr}
+    for(const g of G){const nw=(S.cells[g.id]||{}).comp||[],old=pushed.guests[g.id]||[];if(JSON.stringify(nw)===JSON.stringify(old))continue;
+      const del=old.filter(e=>!nw.includes(e)),add=nw.filter(e=>!old.includes(e));
+      if(del.length){const {error}=await sb.from('cell_guests').delete().eq('board_id',BID).eq('cell_id',g.id).in('email',del);if(error)throw error}
+      if(add.length){const {error}=await sb.from('cell_guests').insert(add.map(email=>({board_id:BID,cell_id:g.id,email})));if(error)throw error}
+      pushed.guests[g.id]=[...nw]}
+    setSync('ok')}catch(e){console.warn(e);setSync('err');pushT=setTimeout(push,8000)}
+  pushing=false;if(again){again=false;push()}}
+async function loadMine(){
+  let {data:b,error}=await sb.from('boards').select('*').eq('owner',ME.id).maybeSingle();if(error)throw error;
+  if(!b){let local=null;try{local=JSON.parse(localStorage.getItem('bingo27-v2'))}catch(e){}
+    const r=await sb.from('boards').insert({owner:ME.id,owner_name:ME.name,privacy:'private',summary:{}}).select().single();if(r.error)throw r.error;BID=r.data.id;
+    S=blank();S.lang=(local&&local.lang)||S.lang;
+    if(local&&local.cells){S.theme={...defTheme(),...(local.theme||{}),bg:null};
+      for(const id in local.cells){const {media,cover,comp,...rest}=local.cells[id];const c=S.cells[id]={...rest};
+        for(const m of media||[]){const blob=await idbGet(m.id);if(!blob)continue;try{const up=await upload(BID,id,new File([blob],m.type==='video'?'v.mp4':'i.jpg',{type:blob.type||(m.type==='video'?'video/mp4':'image/jpeg')}));(c.media||=[]).push(up);if(cover===m.id)c.cover=up.id}catch(e){}}}
+      if(local.theme&&local.theme.bg){const blob=await idbGet(local.theme.bg);if(blob)try{S.theme.bg=(await upload(BID,'_bg',new File([blob],'bg.jpg',{type:'image/jpeg'}))).path}catch(e){}}}
+    pushed={cells:{},sum:'',priv:'private',friends:'[]',guests:{}};await push();return}
+  BID=b.id;
+  const [det,sh,gu,md]=await Promise.all([sb.from('cell_details').select('cell_id,data').eq('board_id',BID),sb.from('shares').select('email,access').eq('board_id',BID),sb.from('cell_guests').select('cell_id,email').eq('board_id',BID),sb.from('media').select('id,cell_id,path,type,author,created_at').eq('board_id',BID).order('created_at')]);
+  for(const r of[det,sh,gu,md])if(r.error)throw r.error;
+  S=build(b.summary||{},det.data,md.data);S.privacy=b.privacy;S.friends=sh.data.map(x=>({email:x.email,access:x.access}));
+  if(!b.summary||!b.summary.cells)S.cells.libre={...(S.cells.libre||{}),done:true};
+  for(const x of gu.data)(cellOf(S,x.cell_id).comp||=[]).push(x.email);
+  pushed={cells:Object.fromEntries(det.data.map(r=>[r.cell_id,JSON.stringify(r.data)])),sum:JSON.stringify(summary()),priv:b.privacy,friends:JSON.stringify(S.friends),guests:Object.fromEntries(G.map(g=>[g.id,[...((S.cells[g.id]||{}).comp||[])]]))};
+  await sign([S.theme.bg,...allPaths(S)])}
+let FR=null,GC=null;
+async function loadFriends(){if(!ME)return;const [b,sh,g]=await Promise.all([sb.from('boards').select('id,owner_name,privacy,summary').neq('owner',ME.id),sb.from('shares').select('board_id,access').eq('email',ME.email),sb.rpc('guest_cells')]);
+  FR=(b.data||[]).map(x=>{const st=build(x.summary||{},[],[]);st.id=x.id;st.name=x.owner_name||'—';st.access=((sh.data||[]).find(y=>y.board_id===x.id)||{}).access||'board';return st});
+  GC=g.data||[];await sign(FR.map(f=>f.theme.bg));if(tab==='friends')render()}
+async function openFriend(fr){const [d,m]=await Promise.all([sb.from('cell_details').select('cell_id,data').eq('board_id',fr.id),sb.from('media').select('id,cell_id,path,type,author,created_at').eq('board_id',fr.id).order('created_at')]);
+  for(const r of d.data||[])Object.assign(fr.cells[r.cell_id]||=({}),r.data||{});
+  for(const x of m.data||[])((fr.cells[x.cell_id]||=({})).media||=[]).push({id:x.path,mid:x.id,type:x.type,author:x.author});
+  fr.loaded=1;await sign(allPaths(fr));if(viewing===fr)render()}
+async function openGuest(x,el){const i=G.findIndex(g=>g.id===x.cell_id);if(i<0)return;
+  const [d,m]=await Promise.all([sb.from('cell_details').select('data').eq('board_id',x.board_id).eq('cell_id',x.cell_id).maybeSingle(),sb.from('media').select('id,path,type,author,created_at').eq('board_id',x.board_id).eq('cell_id',x.cell_id).order('created_at')]);
+  const st={id:x.board_id,name:x.owner_name,theme:S.theme,cells:{}},c=st.cells[x.cell_id]={...((d.data&&d.data.data)||{})};
+  if(x.title)c.title=x.title;c.media=(m.data||[]).map(z=>({id:z.path,mid:z.id,type:z.type,author:z.author}));
+  await sign(allPaths(st));openCell(i,st,'guest',el)}
 
 const goalN=(d,g)=>{const c=d.cells[g.id]||{};return c.n!=null?c.n:g.n};
 const fm=v=>(Math.round(v*100)/100).toLocaleString(S.lang==='es'?'es-ES':'en-GB');
@@ -362,16 +446,18 @@ function render(){applyRoot();chrome();const l=L();
     view.innerHTML=board(S,'me')+stats(S)+`<p class="hint">${l.hint}</p>`;return}
   if(tab==='friends'){
     if(viewing){const f=viewing;view.innerHTML=`<div class="banner"><span><b>${esc(f.name)}</b> ${l.sees} <b>${f.access==='detail'?l.accD:l.accB}</b></span><button class="btn flat" data-back>${l.back}</button></div>`+board(f,f.access)+stats(f);return}
-    view.innerHTML=`<div class="wrap"><h2>${l.fTitle}</h2><p class="muted" style="margin-bottom:18px">${l.fHelp}</p></div><div class="cards">${DEMO.map((f,i)=>`<div class="fcard"><div class="row" style="justify-content:space-between;align-items:center"><h3>${esc(f.name)}</h3><span class="pill">${f.access==='detail'?l.accD:l.accB}</span></div>
+    if(FR===null){view.innerHTML=`<p class="hint">${l.loading}</p>`;return}
+    const gcs=GC&&GC.length?`<div class="wrap" style="margin-top:34px"><h2 style="font-size:clamp(24px,4vw,32px)">${l.gTitle}</h2></div><div class="cards">${GC.map((x,i)=>`<button class="fcard gcard" data-gc="${i}" style="text-align:left"><span class="row" style="align-items:center;gap:14px;flex-wrap:nowrap"><svg class="gi"><use href="#i-${esc(x.icon||'star')}"/></svg><span><b style="font-size:18px">${esc(x.title||'')}</b><br><span class="muted">${l.gFrom} ${esc(x.owner_name||'')}</span></span></span></button>`).join('')}</div>`:'';
+    view.innerHTML=`<div class="wrap"><h2>${l.fTitle}</h2><p class="muted" style="margin-bottom:18px">${FR.length?l.fHelp:l.fNone}</p></div><div class="cards">${FR.map((f,i)=>`<div class="fcard"><div class="row" style="justify-content:space-between;align-items:center"><h3>${esc(f.name)}</h3><span class="pill">${f.access==='detail'?l.accD:l.accB}</span></div>
      <div class="row" style="align-items:center;gap:16px"><div class="mini" style="${vars(f.theme)};background:var(--a)">${G.map((g,j)=>`<i style="background:${isDone(f,g)?'var(--k)':`var(--c${j%5})`}"></i>`).join('')}</div><div><b style="font:400 30px/1 Shrikhand;color:var(--a)">${G.filter(g=>isDone(f,g)).length}/25</b><br><span class="muted">${lineInfo(f).n} ${l.lines}</span></div></div>
-     <button class="btn hot" data-f="${i}">${l.see}</button></div>`).join('')}</div>`;return}
+     <button class="btn hot" data-f="${i}">${l.see}</button></div>`).join('')}</div>`+gcs;return}
   const pv=S.privacy==='private';
   view.innerHTML=`<div class="wrap"><h2>${l.sTitle}</h2><div class="opts">
    <label class="opt"><input type="radio" name="pv" value="private" ${pv?'checked':''}><span><b>${l.priv}</b><br><span class="muted">${l.privH}</span></span></label>
    <label class="opt"><input type="radio" name="pv" value="friends" ${pv?'':'checked'}><span><b>${l.frs}</b><br><span class="muted">${l.frsH}</span></span></label></div>
    <div class="${pv?'dim':''}" style="margin-top:26px"><h3 style="font-size:20px">${l.ppl}</h3><p class="muted">${l.pplH}</p>
    <ul class="people">${S.friends.map((f,i)=>`<li><span class="e">${esc(f.email)}</span><select data-acc="${i}" aria-label="${esc(f.email)}"><option value="board" ${f.access==='board'?'selected':''}>${l.accB}</option><option value="detail" ${f.access==='detail'?'selected':''}>${l.accD}</option></select><button class="btn flat" data-prev="${i}">${l.seeAs}</button><button class="x" data-del="${i}" aria-label="×">×</button></li>`).join('')||`<li>${l.none}</li>`}</ul>
-   <form id="inv" class="row" style="margin-top:12px"><input type="email" id="invMail" placeholder="amiga@correo.com" required aria-label="Email"><select id="invAcc" style="flex:0 1 190px" aria-label="Acceso"><option value="board">${l.accB}</option><option value="detail">${l.accD}</option></select><button class="btn hot">${l.give}</button></form>
+   <form id="inv" class="row" style="margin-top:12px"><input type="email" id="invMail" placeholder="amiga@correo.com" required aria-label="Email"><select id="invAcc" style="flex:0 1 190px" aria-label="Acceso"><option value="board">${l.accB}</option><option value="detail">${l.accD}</option></select><button class="btn hot">${l.give}</button></form><p class="muted">${l.invNote}</p>
    ${pv?`<p class="muted">${l.privNote}</p>`:''}</div></div>`}
 
 /* cell panel */
@@ -410,13 +496,13 @@ function widget(d,g,c,me,l){const w=g.w,n=goalN(d,g),es=S.lang==='es'?0:1;let h=
     h=`<div class="sec"><h3>${l.fill}</h3>${me?`<div class="fg">${w.f.map(x=>`<label for="fk-${x[0]}">${esc(x[es+1])}</label><input id="fk-${x[0]}" data-fk="${x[0]}" type="${x[3]||'text'}" value="${esc(f[x[0]]||'')}">`).join('')}</div>`
       :`<dl class="fv">${w.f.filter(x=>f[x[0]]).map(x=>`<div><dt>${esc(x[es+1])}</dt><dd>${esc(x[3]==='date'?fdate(f[x[0]]):f[x[0]])}</dd></div>`).join('')||`<p class="muted">${l.noNotes}</p>`}</dl>`}${w.tip&&me?`<p class="muted">${l.lookTip}</p>`:''}</div>`}
   return h}
-function openCell(i,d,mode,from){cur={i,d,mode};const g=G[i],c=d.cells[g.id]||{},me=mode==='me',dn=!!c.done,l=L(),n=goalN(d,g);
+function openCell(i,d,mode,from){cur={i,d,mode};const g=G[i],c=d.cells[g.id]||{},me=mode==='me',canAdd=me||mode==='guest',dn=!!c.done,l=L(),n=goalN(d,g);
   const head=`<div class="ph"><span class="big" style="${vars(d.theme)};background:var(--c${(i*2+Math.floor(i/5))%5})"><svg><use href="#i-${esc(iconOf(d,g))}"/></svg></span><h2>${esc(titleOf(d,g))}</h2><button class="x" data-close aria-label="${l.close}">×</button></div>`;
   if(mode==='board'){panel.innerHTML=head+`<div class="lock"><p style="font:400 30px Shrikhand;color:var(--a)">${dn?l.done1+' ✓':l.todo}</p><p class="muted">${l.noAccess}</p></div>`;return show(from)}
   let b=widget(d,g,c,me,l);
   const md=c.media||[];
-  b+=`<div class="sec"><h3>${l.media}</h3><div class="media">${md.map((m,j)=>{const u=url(m.id);return `<figure>${m.type==='video'?`<video src="${u}" controls playsinline preload="metadata"></video>`:`<img src="${u}" alt="">`}${me?`<span class="mb">${m.type!=='video'?`<button data-cov="${j}" class="${c.cover===m.id?'on':''}">${l.cover}</button>`:''}<button data-rmm="${j}" aria-label="×">×</button></span>`:''}</figure>`}).join('')}
-   ${me?`<label class="add">${l.addMedia}<input type="file" accept="image/*,video/*" multiple hidden id="mf"></label>`:''}</div>${!md.length&&!me?`<p class="muted">${l.noMedia}</p>`:''}<p class="msg" id="mmsg"></p></div>`;
+  b+=`<div class="sec"><h3>${l.media}</h3><div class="media">${md.map((m,j)=>{const u=url(m.id);return `<figure>${m.type==='video'?`<video src="${u}" controls playsinline preload="metadata"></video>`:`<img src="${u}" alt="">`}${me?`<span class="mb">${m.type!=='video'?`<button data-cov="${j}" class="${c.cover===m.id?'on':''}">${l.cover}</button>`:''}<button data-rmm="${j}" aria-label="×">×</button></span>`:(mode==='guest'&&ME&&m.author===ME.id?`<span class="mb"><button data-rmm="${j}" aria-label="×">×</button></span>`:'')}</figure>`}).join('')}
+   ${canAdd?`<label class="add">${l.addMedia}<input type="file" accept="image/*,video/*" multiple hidden id="mf"></label>`:''}</div>${!md.length&&!canAdd?`<p class="muted">${l.noMedia}</p>`:''}<p class="msg" id="mmsg"></p></div>`;
   b+=`<div class="sec"><h3>${l.notes}</h3>${me?`<textarea id="nt" rows="4" placeholder="${l.notesPh}">${esc(c.notes||'')}</textarea>`:`<p>${esc(c.notes||l.noNotes)}</p>`}</div>`;
   if(me){const cp=c.comp||[],hasN=['list','money','days','km','count'].includes(g.w.t);
     b+=`<div class="sec"><h3>${l.who}</h3><small>${l.whoHelp}</small><div class="chips">${cp.map((e,j)=>`<span class="chip">${esc(e)}<button data-rmc="${j}" aria-label="×">×</button></span>`).join('')}</div>
@@ -442,18 +528,18 @@ function flip(cell,open){return new Promise(res=>{
   a.onfinish=()=>{res();setTimeout(()=>box.remove(),open?80:0)}})}
 function show(from){
   if(ov.classList.contains('on'))return;
-  if(from&&!still){ov.classList.add('on','pre');panel.scrollTop=0;
+  if(from&&!still){snd('open');ov.classList.add('on','pre');panel.scrollTop=0;
     flip(from,true).then(()=>{ov.classList.remove('pre');panel.querySelectorAll(':scope>*').forEach((e,k)=>e.style.setProperty('--d',k));panel.classList.add('in');setTimeout(()=>panel.classList.remove('in'),1200);panel.querySelector('[data-close]')?.focus()});return}
   ov.classList.add('on');setTimeout(()=>panel.querySelector('[data-close]')?.focus(),0)}
 function hide(){const i=cur&&cur.i;
   const done=()=>{ov.classList.remove('on','pre');cur=null;render()};
   if(i==null||still)return done();
   const cell=view.querySelector(`.cell[data-i="${i}"]`);if(!cell)return done();
-  ov.classList.add('pre');flip(cell,false).then(done)}
+  snd('close');ov.classList.add('pre');flip(cell,false).then(done)}
 const reopen=()=>{if(cur&&cur.info)return;const st=panel.scrollTop,op=panel.querySelector('details.ed')?.open;if(cur&&cur.i!=null)openCell(cur.i,cur.d,cur.mode);else openCustom();panel.scrollTop=st;const e=panel.querySelector('details.ed');if(e&&op)e.open=true};
 
 function toggleDone(g,force){const c=cellOf(S,g.id),before=lineInfo(S).n;c.done=force??!c.done;save();
-  if(c.done){burst(60);if(lineInfo(S).n>before){setTimeout(()=>{bingo();burst(220)},250)}}}
+  if(c.done){snd('stamp');burst(60);if(lineInfo(S).n>before){setTimeout(()=>{bingo();snd('bingo');burst(220)},250)}}}
 const auto=g=>{const p=prog(S,g);if(p!=null&&p>=1&&!cellOf(S,g.id).done)toggleDone(g,true)};
 
 /* customize panel */
@@ -466,7 +552,19 @@ function openCustom(){cur={custom:true};const t=S.theme,l=L(),pa=P[t.preset];
   <div class="sec"><h3>${l.cBg}</h3><div class="row"><label class="btn" style="display:inline-flex;align-items:center">${l.bgAdd}<input type="file" accept="image/*" hidden id="bgf"></label>${t.bg?`<button class="btn flat" data-bgdel>${l.bgDel}</button>`:''}</div><p class="msg" id="bmsg"></p></div>
   <div class="sec"><h3>${l.cFont}</h3><div class="seg"><button data-font="hand" aria-pressed="${t.font==='hand'}" style="font-family:'Patrick Hand';font-size:19px">${l.hand}</button><button data-font="clean" aria-pressed="${t.font==='clean'}">${l.clean}</button></div></div>
   <div class="sec"><label class="f" for="ct">${l.cT}</label><input id="ct" value="${esc(t.title)}" placeholder="2027 Bingo" maxlength="28"><label class="f" for="cs">${l.cS}</label><input id="cs" value="${esc(t.sub)}" placeholder="${esc(l.sub)}" maxlength="50"></div>
+  <div class="sec"><h3>${l.cSound}</h3><div class="seg"><button data-snd="1" aria-pressed="${!!S.sound}">${l.on}</button><button data-snd="0" aria-pressed="${!S.sound}">${l.off}</button></div></div>
+  ${ME?`<div class="sec"><h3>${l.acc}</h3><p class="muted" style="margin:0 0 8px">${esc(ME.name)} · ${esc(ME.email)}</p><div class="row"><button class="btn flat" data-logout>${l.logout}</button><button class="btn flat" data-delacc>${l.delAcc}</button></div><div id="delbox" style="margin-top:10px"></div></div>`:''}
   <div class="pfoot"><button class="btn hot" data-close>OK</button><button class="btn flat" data-restore>${l.restore}</button></div>`;show()}
+
+/* sounds: made in the browser, no files */
+let AC=null;
+function snd(k){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+  const o=(f1,f2,d,type='sine',v=.18,at=0)=>{const os=AC.createOscillator(),g=AC.createGain();os.type=type;os.frequency.setValueAtTime(f1,t+at);os.frequency.exponentialRampToValueAtTime(f2,t+at+d);g.gain.setValueAtTime(.0001,t+at);g.gain.exponentialRampToValueAtTime(v,t+at+.012);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);os.connect(g).connect(AC.destination);os.start(t+at);os.stop(t+at+d+.03)};
+  if(k==='open'){o(300,900,.17,'triangle',.16);o(700,1400,.12,'sine',.06,.07)}
+  else if(k==='close'){o(800,280,.15,'triangle',.12)}
+  else if(k==='tap'){o(1150,900,.05,'sine',.08)}
+  else if(k==='stamp'){o(190,55,.24,'sine',.38);o(1000,220,.07,'square',.045)}
+  else if(k==='bingo'){[523,659,784,1047].forEach((f,i)=>o(f,f*1.01,.24,'triangle',.17,i*.09));o(1568,1580,.35,'sine',.06,.36)}}catch(e){}}
 
 /* effects */
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
@@ -481,14 +579,15 @@ function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.lif
 function bingo(){const b=$('#bingo');b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),1700)}
 
 /* events */
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;viewing=null;preview=null;render()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;viewing=null;preview=null;render();if(tab==='friends')loadFriends().catch(()=>{})});
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lang=b.dataset.lang;save();render()});
 $('#bCustom').addEventListener('click',openCustom);
 $('#bPhoto').addEventListener('click',()=>{const s=$('#shot');s.innerHTML=board(S,'me')+`<p class="wm">${L().shotH}</p>`;s.classList.add('on')});
 $('#shot').addEventListener('click',e=>e.currentTarget.classList.remove('on'));
 view.addEventListener('click',e=>{const c=e.target.closest('.cell');
   if(c){const i=+c.dataset.i;if(tab==='friends'&&viewing)return openCell(i,viewing,viewing.access,c);if(preview!=null)return openCell(i,S,S.friends[preview].access,c);return openCell(i,S,'me',c)}
-  const f=e.target.closest('[data-f]');if(f){viewing=DEMO[+f.dataset.f];render();return}
+  const f=e.target.closest('[data-f]');if(f){const fr=FR[+f.dataset.f];viewing=fr;render();if(fr.access==='detail'&&!fr.loaded)openFriend(fr).catch(()=>{});return}
+  const gc=e.target.closest('[data-gc]');if(gc){openGuest(GC[+gc.dataset.gc],gc).catch(()=>{});return}
   if(e.target.closest('[data-back]')){viewing=null;render();return}
   if(e.target.closest('[data-exit]')){preview=null;tab='share';render();return}
   const p=e.target.closest('[data-prev]');if(p){preview=+p.dataset.prev;tab='me';render();return}
@@ -507,7 +606,12 @@ ov.addEventListener('click',e=>{
     else if(q('[data-font]'))t.font=q('[data-font]').dataset.font;
     else if(q('[data-bgdel]')){delM(t.bg);t.bg=null}
     else if(q('[data-restore]')){if(t.bg)delM(t.bg);S.theme=defTheme()}
+    else if(q('[data-snd]')){S.sound=q('[data-snd]').dataset.snd==='1';snd('tap')}
+    else if(q('[data-logout]')){ov.classList.remove('on','pre');cur=null;sb.auth.signOut();return}
+    else if(q('[data-delacc]')){$('#delbox').innerHTML=`<p class="muted">${L().delQ}</p><div class="row"><input id="delw" autocomplete="off" aria-label="${L().delW}"><button class="btn hot" data-delyes>${L().delGo}</button></div>`;return}
+    else if(q('[data-delyes]')){if($('#delw').value.trim().toUpperCase()===L().delW)deleteAccount();return}
     else return;save();applyRoot();render();reopen();return}
+  if(cur&&cur.mode==='guest'&&q('[data-rmm]')){const c=cellOf(cur.d,G[cur.i].id),m=c.media.splice(+q('[data-rmm]').dataset.rmm,1)[0];removeMedia(m);reopen();return}
   if(!cur||cur.mode!=='me')return;
   const g=G[cur.i],c=cellOf(S,g.id);
   if(q('[data-toggle]')){toggleDone(g);render();reopen();return}
@@ -520,12 +624,12 @@ ov.addEventListener('click',e=>{
   else if(q('[data-cnt]'))c.cnt=Math.max(0,(c.cnt||0)+ +q('[data-cnt]').dataset.cnt);
   else if(q('[data-seal]')){c.cap={...(c.cap||{}),open:(c.cap&&c.cap.open)||'2028-01-01',sealed:true}}
   else if(q('[data-unseal]'))c.cap.sealed=false;
-  else if(q('[data-rmm]')){const m=c.media.splice(+q('[data-rmm]').dataset.rmm,1)[0];if(c.cover===m.id)c.cover=null;delM(m.id)}
+  else if(q('[data-rmm]')){const m=c.media.splice(+q('[data-rmm]').dataset.rmm,1)[0];if(c.cover===m.id)c.cover=null;removeMedia(m)}
   else if(q('[data-cov]')){const id=c.media[+q('[data-cov]').dataset.cov].id;c.cover=c.cover===id?null:id}
   else if(q('[data-rmc]'))c.comp.splice(+q('[data-rmc]').dataset.rmc,1);
   else if(q('[data-ic]'))c.icon=q('[data-ic]').dataset.ic;
   else if(q('[data-reset]')){delete c.title;delete c.n;delete c.icon}
-  else return;save();auto(g);render();reopen()});
+  else return;snd('tap');save();auto(g);render();reopen()});
 ov.addEventListener('input',e=>{
   if(cur&&cur.custom){if(e.target.id==='ct')S.theme.title=e.target.value;else if(e.target.id==='cs')S.theme.sub=e.target.value;else if(e.target.id==='acc')S.theme.accent=e.target.value;else return;save();render();return}
   if(!cur||cur.mode!=='me')return;const g=G[cur.i],c=cellOf(S,g.id);
@@ -535,16 +639,17 @@ ov.addEventListener('input',e=>{
   if(e.target.id==='et'){c.title=e.target.value;save();render();panel.querySelector('.ph h2').textContent=titleOf(S,g)}});
 ov.addEventListener('change',async e=>{
   if(cur&&cur.mode==='me'&&cur.i!=null){const g=G[cur.i],c=cellOf(S,g.id);
-    if(e.target.dataset.chk!=null){(c.chk||={})[e.target.dataset.chk]=e.target.checked;save();auto(g);render();reopen();return}
+    if(e.target.dataset.chk!=null){(c.chk||={})[e.target.dataset.chk]=e.target.checked;snd('tap');save();auto(g);render();reopen();return}
     if(e.target.id==='capd'){c.cap={...(c.cap||{}),open:e.target.value};save();return}
     if(e.target.id==='since'){c.since=e.target.value;save();render();reopen();return}}
-  if(cur&&cur.custom&&e.target.id==='bgf'){const f=e.target.files[0];if(!f)return;try{const b=await shrink(f),id=uid();if(S.theme.bg)delM(S.theme.bg);await putM(id,b);S.theme.bg=id;save();render();reopen()}catch(_){$('#bmsg').textContent=L().full}return}
+  if(cur&&cur.custom&&e.target.id==='bgf'){const f=e.target.files[0];if(!f)return;$('#bmsg').textContent=L().upl;try{const up=await upload(BID,'_bg',f);if(S.theme.bg)delM(S.theme.bg);S.theme.bg=up.path;save();render();reopen()}catch(_){$('#bmsg').textContent=L().upErr}return}
+  if(e.target.id==='mf'&&cur&&(cur.mode==='me'||cur.mode==='guest')){const g=G[cur.i],d=cur.mode==='me'?S:cur.d,bid=cur.mode==='me'?BID:d.id,c=cellOf(d,g.id),md=(c.media||=[]);let fail='';$('#mmsg').textContent=L().upl;
+    for(const f of[...e.target.files]){if(f.size>52428800){fail=L().big;continue}try{const up=await upload(bid,g.id,f);md.push(up);if(cur.mode==='me'&&up.type==='image'&&!c.cover)c.cover=up.id}catch(err){console.warn(err);fail=L().upErr}}
+    if(cur.mode==='me')save();snd('tap');render();reopen();if(fail)$('#mmsg').textContent=fail;return}
   if(!cur||cur.mode!=='me')return;const g=G[cur.i],c=cellOf(S,g.id);
   if(e.target.id==='en'){const old=goalN(S,g),v=Math.max(0,Math.min(100000,parseInt(e.target.value)||0));
     if(c.title&&old)c.title=c.title.replace(fm(old),fm(v)).replace(new RegExp('\\b'+old+'\\b'),v);c.n=v;save();auto(g);render();reopen();return}
-  if(e.target.id==='mf'){const md=(c.media||=[]);let fail=false;
-    for(const f of e.target.files){try{const vid=f.type.startsWith('video'),b=vid?f:await shrink(f),id=uid();if(!(await putM(id,b))){fail=true;continue}md.push({id,type:vid?'video':'image'});if(!vid&&!c.cover)c.cover=id}catch(_){fail=true}}
-    save();render();reopen();if(fail)$('#mmsg').textContent=L().full}});
+  });
 ov.addEventListener('submit',e=>{e.preventDefault();if(!cur||cur.mode!=='me')return;const g=G[cur.i],c=cellOf(S,g.id);
   if(e.target.id==='lf'){const v=$('#lin').value.trim();if(!v)return;(c.log||=[]).push({t:v,r:0});save();auto(g);render();reopen();setTimeout(()=>$('#lin')?.focus(),0)}
   if(e.target.id==='mf2'){const v=parseFloat($('#mv').value);if(!v)return;(c.money||=[]).push({v,d:today(),t:$('#mn').value.trim()});save();auto(g);render();reopen()}
@@ -563,10 +668,50 @@ addEventListener('appinstalled',()=>$('#bInstall').classList.remove('on'));
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const tc=document.querySelector('meta[name=theme-color]');new MutationObserver(()=>tc.content=getComputedStyle(document.documentElement).getPropertyValue('--a').trim()||'#ff5b1f').observe(document.documentElement,{attributes:true,attributeFilter:['style']});
 
-/* start: load saved media, then draw */
-render();
-openDB().then(async()=>{const ids=[S.theme.bg,...Object.values(S.cells).flatMap(c=>(c.media||[]).map(m=>m.id))].filter(Boolean);
-  for(const id of ids){const b=await getM(id);if(b)mem.set(id,b)}render()});
+/* account */
+const authEl=$('#auth');let authMode='up';
+const DEMOB={theme:defTheme(),cells:{libre:{done:true},libros:{done:true},pais:{done:true},concierto:{done:true},mar:{done:true},amanecer:{done:true},picnic:{done:true},ahorro:{done:true},look:{done:true}}};
+function showAuth(m){authMode=m||authMode;const l=L();authEl.hidden=false;document.body.classList.add('authing');applyRoot();chrome();
+  const t=authMode;authEl.innerHTML=`<div class="auth-in"><div class="auth-art">${board(DEMOB,'board')}</div><div class="auth-f">
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="logo">bingo&nbsp;27</span><div class="lang" role="group" aria-label="Idioma / Language"><button data-alang="es" aria-pressed="${S.lang==='es'}">ES</button><button data-alang="en" aria-pressed="${S.lang==='en'}">EN</button></div></div>
+  <h1>${l.aH}</h1><p>${l.aP}</p>
+  ${t==='up'||t==='in'?`<div class="seg"><button data-am="up" aria-pressed="${t==='up'}">${l.aUp}</button><button data-am="in" aria-pressed="${t==='in'}">${l.aIn}</button></div>`:''}
+  <form id="af">${t==='up'?`<label class="f" for="an">${l.aName}</label><input id="an" autocomplete="given-name" required maxlength="40">`:''}
+  ${t!=='new'?`<label class="f" for="ae">${l.aMail}</label><input id="ae" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required>`:''}
+  ${t!=='forgot'?`<label class="f" for="ap">${t==='in'?l.aPw:l.aNewPw}</label><input id="ap" type="password" minlength="6" autocomplete="${t==='in'?'current-password':'new-password'}" required>`:''}
+  <button class="btn hot" style="width:100%;margin-top:16px">${{up:l.aGoUp,in:l.aGoIn,forgot:l.aGoForgot,new:l.aGoNew}[t]}</button><p class="msg" id="amsg"></p></form>
+  ${t==='in'?`<button class="lnk" data-am="forgot">${l.aForgot}</button>`:''}${t==='forgot'?`<button class="lnk" data-am="in">${l.back}</button>`:''}
+  </div></div>`}
+DEMOB.theme.sub='';
+function authErr(e){const m=(e&&e.message||'')+'',l=L();if(/invalid login/i.test(m))return l.eCred;if(/already registered|already exists/i.test(m))return l.eExists;if(/password/i.test(m)&&/6|short|least/i.test(m))return l.ePw;if(/rate|too many|seconds/i.test(m))return l.eRate;if(/not confirmed/i.test(m))return l.eConf;return l.eGen+m}
+authEl.addEventListener('click',e=>{const a=e.target.closest('[data-am]');if(a){showAuth(a.dataset.am);return}const g=e.target.closest('[data-alang]');if(g){S.lang=g.dataset.alang;showAuth()}});
+authEl.addEventListener('submit',async e=>{e.preventDefault();const l=L(),btn=e.target.querySelector('button'),msg=t=>{$('#amsg').textContent=t};btn.disabled=true;msg('');
+  try{const em=()=>$('#ae').value.trim().toLowerCase(),back=location.origin+location.pathname;
+    if(authMode==='up'){const {data,error}=await sb.auth.signUp({email:em(),password:$('#ap').value,options:{data:{name:$('#an').value.trim()},emailRedirectTo:back}});if(error)throw error;if(!data.session){msg(l.aCheck);btn.disabled=false;return}}
+    else if(authMode==='in'){const {error}=await sb.auth.signInWithPassword({email:em(),password:$('#ap').value});if(error)throw error}
+    else if(authMode==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(em(),{redirectTo:back});if(error)throw error;msg(l.aSent);btn.disabled=false;return}
+    else if(authMode==='new'){const {error}=await sb.auth.updateUser({password:$('#ap').value});if(error)throw error;const {data}=await sb.auth.getSession();if(data.session)start(data.session)}
+  }catch(err){msg(authErr(err));btn.disabled=false}});
+async function start(se){const u=se.user;ME={id:u.id,email:(u.email||'').toLowerCase(),name:((u.user_metadata||{}).name||'').trim()||(u.email||'').split('@')[0]};
+  try{localStorage.setItem('bingo27-had','1')}catch(e){}
+  authEl.hidden=true;authEl.innerHTML='';document.body.classList.remove('authing');tab='me';FR=null;GC=null;
+  try{const c=JSON.parse(localStorage.getItem(CK()));if(c&&c.cells){S=c;S.theme={...defTheme(),...S.theme};S.sound=S.sound!==false}}catch(e){}
+  render();setSync('ing');
+  try{await loadMine();setSync('ok')}catch(e){console.warn(e);setSync('err')}
+  try{localStorage.setItem(CK(),JSON.stringify(S))}catch(e){}render();loadFriends().catch(()=>{})}
+async function deleteAccount(){try{const {data}=await sb.from('media').select('path').or(`author.eq.${ME.id},board_id.eq.${BID}`);const paths=(data||[]).map(x=>x.path);if(S.theme.bg)paths.push(S.theme.bg);
+  for(let i=0;i<paths.length;i+=100)await sb.storage.from('media').remove(paths.slice(i,i+100));
+  const {error}=await sb.rpc('delete_my_account');if(error)throw error;try{localStorage.removeItem(CK())}catch(e){}ov.classList.remove('on');cur=null;await sb.auth.signOut().catch(()=>{});ME=null;BID=null;S=blank();showAuth('up')}
+  catch(e){$('#delbox')&&$('#delbox').insertAdjacentHTML('beforeend',`<p class="msg">${L().upErr}</p>`)}}
+addEventListener('online',()=>{if(ME&&!BID)loadMine().then(render).catch(()=>{});else push()});
+
+/* start */
+if(!sb){view.innerHTML='<p class="hint">No se ha podido cargar la app. Recarga la página.</p>'}
+else sb.auth.onAuthStateChange((ev,se)=>{
+  if(ev==='PASSWORD_RECOVERY'){showAuth('new');return}
+  if(se&&(!ME||ME.id!==se.user.id)){if(authMode==='new'&&!authEl.hidden)return;setTimeout(()=>start(se),0);return}
+  if(!se){ME=null;BID=null;S={...blank(),lang:S.lang};let had=false;try{had=!!localStorage.getItem('bingo27-had')}catch(e){}showAuth(had?'in':'up')}});
+
 }
 </script>
 </body>

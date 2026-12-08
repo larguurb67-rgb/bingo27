@@ -1,6 +1,6 @@
 // bingo 27: funciona sin conexión. Sube la versión al cambiar archivos.
-const V = 'bingo27-v2';
-const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
+const V = 'bingo27-v3';
+const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './vendor/supabase.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
